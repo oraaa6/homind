@@ -11,7 +11,7 @@ function getPlaceFromQr(
     code: string,
 ): { id: number; identifier?: string } | null {
     try {
-        const pathname = new URL(code.trim(), 'https://homind.local').pathname;
+        const pathname = new URL(code.trim(), window.location.origin).pathname;
         const qrMatch = pathname.match(/\/places\/(\d+)\/qr\/([^/]+)\/?$/);
 
         if (qrMatch) {

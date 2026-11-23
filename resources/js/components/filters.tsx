@@ -51,6 +51,7 @@ export default function Filters({
                 aria-label={searchPlaceholder}
                 size="large"
                 value={search}
+                allowClear
                 onChange={(event) => onSearchChange(event.target.value)}
                 onSearch={onSearch}
                 placeholder={searchPlaceholder}

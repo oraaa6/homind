@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import type { ItemType, MenuItemType } from 'antd/es/menu/interface';
 import { useMemo } from 'react';
+import { getUrlPathname } from '@/lib/utils';
 
 function isMenuItem(item: ItemType): item is MenuItemType {
     return Boolean(item && 'key' in item && item.key);
@@ -25,7 +26,7 @@ export function useMenuItems(items: ItemType[]) {
     const { url } = usePage();
 
     return useMemo(() => {
-        const pathname = url.split(/[?#]/, 1)[0];
+        const pathname = getUrlPathname(url);
         const selectedKey = getAllKeys(items)
             .filter((key) => pathname === key || pathname.startsWith(`${key}/`))
             .sort((a, b) => b.length - a.length)[0];

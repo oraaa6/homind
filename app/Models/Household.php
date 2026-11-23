@@ -19,6 +19,9 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, User> $users
  * @property-read Collection<int, Place> $places
  * @property-read Collection<int, Routine> $routines
+ * @property-read Collection<int, Supply> $supplies
+ * @property-read Collection<int, ShoppingItem> $shoppingItems
+ * @property-read Collection<int, Purchase> $purchases
  */
 #[Fillable(['name'])]
 class Household extends Model
@@ -46,5 +49,23 @@ class Household extends Model
     public function routines(): HasMany
     {
         return $this->hasMany(Routine::class);
+    }
+
+    /** @return HasMany<Supply, $this> */
+    public function supplies(): HasMany
+    {
+        return $this->hasMany(Supply::class);
+    }
+
+    /** @return HasMany<ShoppingItem, $this> */
+    public function shoppingItems(): HasMany
+    {
+        return $this->hasMany(ShoppingItem::class);
+    }
+
+    /** @return HasMany<Purchase, $this> */
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Purchase::class);
     }
 }

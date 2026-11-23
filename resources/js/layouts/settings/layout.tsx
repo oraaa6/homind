@@ -2,10 +2,13 @@ import { usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
+import { getUrlPathname } from '@/lib/utils';
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { url } = usePage();
-    const isHouseholdSettings = url.startsWith('/settings/households/');
+    const isHouseholdSettings = getUrlPathname(url).startsWith(
+        '/settings/households/',
+    );
 
     return (
         <div className="px-4 py-6">

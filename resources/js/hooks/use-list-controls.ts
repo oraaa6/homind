@@ -6,6 +6,9 @@ export enum SortValue {
     Name = 'name',
     EarliestDate = 'earliest-date',
     LatestDate = 'latest-date',
+    Available = 'available',
+    Low = 'low',
+    Empty = 'empty',
 }
 
 export type SortOption = {
@@ -28,7 +31,7 @@ type UseListControlsOptions<T extends SortableListItem> = {
     items: T[];
     getFilterValue: (item: T) => string;
     getSearchText: (item: T) => string;
-    getSortValue?: (item: T) => string | null;
+    getSortValue?: (item: T, sort: SortValue) => string | null;
     initialSort?: SortValue;
     pageSize: number;
 };
@@ -63,8 +66,8 @@ export default function useListControls<T extends SortableListItem>({
                 sort === SortValue.EarliestDate ||
                 sort === SortValue.LatestDate
             ) {
-                const firstValue = getSortValue?.(first) ?? null;
-                const secondValue = getSortValue?.(second) ?? null;
+                const firstValue = getSortValue?.(first, sort) ?? null;
+                const secondValue = getSortValue?.(second, sort) ?? null;
 
                 if (firstValue === null) {
                     return secondValue === null ? 0 : 1;
@@ -79,8 +82,10 @@ export default function useListControls<T extends SortableListItem>({
                     : secondValue.localeCompare(firstValue);
             }
 
-            const firstSortValue = getSortValue?.(first) ?? first.createdAt;
-            const secondSortValue = getSortValue?.(second) ?? second.createdAt;
+            const firstSortValue =
+                getSortValue?.(first, sort) ?? first.createdAt;
+            const secondSortValue =
+                getSortValue?.(second, sort) ?? second.createdAt;
 
             return sort === SortValue.Oldest
                 ? firstSortValue.localeCompare(secondSortValue)

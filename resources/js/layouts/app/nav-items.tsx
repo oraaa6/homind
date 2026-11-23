@@ -20,6 +20,7 @@ import {
     maintenance,
     places,
     routines,
+    supplies,
     things,
     toDo,
 } from '@/routes';
@@ -80,9 +81,9 @@ export function getNavItems(): NavItems {
             type: 'group',
             children: [
                 {
-                    key: 'supplies',
+                    key: supplies.url(),
                     icon: <ShoppingCartOutlined />,
-                    label: 'Zapasy',
+                    label: <Link href={supplies()}>Zapasy</Link>,
                 },
                 {
                     key: 'documents',
