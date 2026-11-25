@@ -1,8 +1,8 @@
 import { usePage } from '@inertiajs/react';
+import InfoTile from '@/components/info-tile';
 import RoutineMissedTerms from '@/components/routines/routine-missed-terms';
 import RoutineStatusTag from '@/components/routines/routine-status-tag';
 import SectionCard from '@/components/section-card';
-import SurfaceBox from '@/components/surface-box';
 import { routineCategoryLabels } from '@/constants/routine-categories';
 import type { Routine } from '@/pages/routines/types';
 import { RoutineState } from '@/pages/routines/types';
@@ -60,27 +60,22 @@ export default function RoutineInformation({ routine }: { routine: Routine }) {
             }
             extra={<RoutineStatusTag routine={routine} />}
         >
-            <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
                 {details.map((detail) => (
-                    <SurfaceBox key={detail.label}>
-                        <dt className="text-xs text-(--button-text) sm:text-sm">
-                            {detail.label}
-                        </dt>
-                        <dd className="mt-2 text-sm font-semibold wrap-break-word text-foreground sm:text-base">
-                            {detail.value}
-                        </dd>
-                    </SurfaceBox>
+                    <InfoTile
+                        key={detail.label}
+                        label={detail.label}
+                        value={detail.value}
+                    />
                 ))}
-            </dl>
+            </div>
             {routine.notes && (
-                <SurfaceBox className="mt-4">
-                    <h4 className="mb-2 text-sm font-semibold text-foreground">
-                        Notatki
-                    </h4>
-                    <p className="text-sm wrap-break-word whitespace-pre-line text-(--button-text)">
-                        {routine.notes}
-                    </p>
-                </SurfaceBox>
+                <InfoTile
+                    label="Notatki"
+                    value={routine.notes}
+                    variant="note"
+                    className="mt-4"
+                />
             )}
         </SectionCard>
     );

@@ -10,11 +10,11 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 import Button from '@/components/Button';
 import Heading from '@/components/heading';
+import InfoTile from '@/components/info-tile';
 import SectionCard from '@/components/section-card';
 import ShoppingFormModal from '@/components/supplies/shopping-form-modal';
 import ShoppingHistory from '@/components/supplies/shopping-history';
 import SupplyDeleteModal from '@/components/supplies/supply-delete-modal';
-import SurfaceBox from '@/components/surface-box';
 import { getSupplyCategoryLabel } from '@/constants/supply-categories';
 import useSupplies from '@/hooks/use-supplies';
 import { supplies } from '@/routes';
@@ -153,32 +153,27 @@ export default function ShowSupply({ product }: { product: Supply }) {
                         </Tag>
                     }
                 >
-                    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         {details.map((detail) => (
-                            <SurfaceBox key={detail.label}>
-                                <dt className="text-xs text-(--button-text) sm:text-sm">
-                                    {detail.label}
-                                </dt>
-                                <dd className="mt-2 text-sm font-semibold wrap-break-word text-foreground sm:text-base">
-                                    {detail.value}
-                                </dd>
-                            </SurfaceBox>
+                            <InfoTile
+                                key={detail.label}
+                                label={detail.label}
+                                value={detail.value}
+                            />
                         ))}
-                    </dl>
+                    </div>
                     <p className="mt-4 text-xs leading-relaxed text-(--button-text)">
                         Status „Kończy się” pojawia się, gdy ilość spadnie
                         poniżej minimalnego zapasu. Przy zerowej ilości produkt
                         ma status „Brak”.
                     </p>
                     {product.notes.trim() && (
-                        <SurfaceBox className="mt-4">
-                            <h4 className="mb-2 text-sm font-semibold text-foreground">
-                                Notatki
-                            </h4>
-                            <p className="text-sm wrap-break-word whitespace-pre-line text-(--button-text)">
-                                {product.notes}
-                            </p>
-                        </SurfaceBox>
+                        <InfoTile
+                            label="Notatki"
+                            value={product.notes}
+                            variant="note"
+                            className="mt-4"
+                        />
                     )}
                 </SectionCard>
                 {productPurchases.length > 0 && (

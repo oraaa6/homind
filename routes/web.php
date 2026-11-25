@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\PlaceController;
@@ -19,6 +20,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
 
     Route::inertia('to-do', 'to-do/index')->name('to-do');
+    Route::get('documents', [DocumentController::class, 'index'])->name('documents');
+    Route::get('documents/add', [DocumentController::class, 'create'])->name('documents.add');
+    Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::get('documents/{document}/edit', [DocumentController::class, 'edit'])->whereNumber('document')->name('documents.edit');
+    Route::get('documents/{document}', [DocumentController::class, 'show'])->whereNumber('document')->name('documents.show');
+    Route::put('documents/{document}', [DocumentController::class, 'update'])->whereNumber('document')->name('documents.update');
+    Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->whereNumber('document')->name('documents.destroy');
+    Route::get('documents/{document}/attachments/{attachment}/open', [DocumentController::class, 'open'])->whereNumber(['document', 'attachment'])->name('documents.attachments.open');
+    Route::get('documents/{document}/attachments/{attachment}/download', [DocumentController::class, 'download'])->whereNumber(['document', 'attachment'])->name('documents.attachments.download');
     Route::get('supplies', [SupplyController::class, 'index'])->name('supplies');
     Route::get('supplies/add', [SupplyController::class, 'create'])->name('supplies.add');
     Route::post('supplies', [SupplyController::class, 'store'])->name('supplies.store');

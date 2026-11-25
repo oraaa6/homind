@@ -48,11 +48,13 @@ export default function ActivityList({
     hasMore,
     dateOnly = false,
     renderActions,
+    anchorPrefix,
 }: {
     entries: ActivityEntry[];
     hasMore: boolean;
     dateOnly?: boolean;
     renderActions?: (entry: ActivityEntry) => ReactNode;
+    anchorPrefix?: string;
 }) {
     const [loading, setLoading] = useState(false);
 
@@ -65,6 +67,11 @@ export default function ActivityList({
                     return (
                         <li
                             key={entry.id}
+                            id={
+                                anchorPrefix
+                                    ? `${anchorPrefix}${entry.id}`
+                                    : undefined
+                            }
                             className="relative flex gap-3 pb-5 last:pb-0 sm:gap-4"
                         >
                             <div className="relative flex w-9 shrink-0 justify-center">

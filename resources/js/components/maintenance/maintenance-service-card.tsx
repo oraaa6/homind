@@ -1,12 +1,10 @@
-import ActivityList from '@/components/activity-list';
-import Button from '@/components/Button';
-import SectionCard from '@/components/section-card';
-import SurfaceBox from '@/components/surface-box';
-import { destroy as destroyMaintenance } from '@/routes/maintenance/services';
 import { CheckOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { router } from '@inertiajs/react';
 import { message, Popconfirm, Tag } from 'antd';
-import { add as addMaintenance } from '@/routes/maintenance';
+import ActivityList from '@/components/activity-list';
+import Button from '@/components/Button';
+import InfoTile from '@/components/info-tile';
+import SectionCard from '@/components/section-card';
 import type { MaintenanceService } from '@/pages/maintenance/types';
 import {
     formatMaintenanceCost,
@@ -15,6 +13,8 @@ import {
     MaintenanceStatus,
     maintenanceStatusColors,
 } from '@/pages/maintenance/utils';
+import { add as addMaintenance } from '@/routes/maintenance';
+import { destroy as destroyMaintenance } from '@/routes/maintenance/services';
 
 export default function MaintenanceServiceCard({
     service,
@@ -62,17 +62,14 @@ export default function MaintenanceServiceCard({
             <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap gap-3">
                     {details.map((detail) => (
-                        <SurfaceBox
+                        <InfoTile
                             key={detail.label}
+                            label={detail.label}
+                            value={detail.value}
                             className="min-w-0 flex-[1_1_16rem]"
-                        >
-                            <p className="text-sm text-(--button-text)">
-                                {detail.label}
-                            </p>
-                            <p className="mt-1 font-semibold whitespace-pre-line text-foreground">
-                                {detail.value}
-                            </p>
-                        </SurfaceBox>
+                            labelClassName="text-sm text-(--button-text)"
+                            valueClassName="mt-1 font-semibold whitespace-pre-line text-foreground"
+                        />
                     ))}
                 </div>
                 <div className="mt-3 mb-3 flex flex-wrap justify-end gap-2 sm:mt-4 sm:mb-4">
@@ -130,6 +127,7 @@ export default function MaintenanceServiceCard({
                         <ActivityList
                             entries={historyEntries}
                             hasMore={false}
+                            anchorPrefix="maintenance-visit-"
                         />
                     ) : (
                         <p className="text-sm text-(--button-text)">

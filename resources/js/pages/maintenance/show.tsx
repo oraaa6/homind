@@ -1,7 +1,7 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { Head } from '@inertiajs/react';
 import { Empty } from 'antd';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Button from '@/components/Button';
 import Heading from '@/components/heading';
 import MaintenanceCompletionModal from '@/components/maintenance/maintenance-completion-modal';
@@ -20,6 +20,20 @@ export default function MaintenanceShow({
 }) {
     const [completionService, setCompletionService] =
         useState<MaintenanceService | null>(null);
+
+    useEffect(() => {
+        if (!window.location.hash.startsWith('#maintenance-visit-')) {
+            return;
+        }
+
+        const frame = requestAnimationFrame(() =>
+            document
+                .getElementById(window.location.hash.slice(1))
+                ?.scrollIntoView(),
+        );
+
+        return () => cancelAnimationFrame(frame);
+    }, []);
 
     const formUrl = addMaintenance({
         query: { thing_id: device.id },

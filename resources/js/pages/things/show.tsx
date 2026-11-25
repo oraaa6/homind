@@ -9,6 +9,7 @@ import { Form, InputNumber, Modal, Popconfirm, message } from 'antd';
 import { useState } from 'react';
 import Button from '@/components/Button';
 import Heading from '@/components/heading';
+import InfoTile from '@/components/info-tile';
 import SectionCard from '@/components/section-card';
 import SurfaceBox from '@/components/surface-box';
 import ChangeLocationModal from '@/components/things/change-location-modal';
@@ -67,18 +68,20 @@ export default function ShowThing({
                     description="Zmień ilość lub usuń przedmiot z domu."
                 >
                     <div className="space-y-5">
-                        <SurfaceBox className="flex flex-wrap items-center justify-between gap-4">
-                            <div>
-                                <p className="text-sm font-medium text-(--button-text)">
-                                    Ilość
-                                </p>
-                                <p className="mt-1 text-2xl font-semibold text-foreground">
+                        <InfoTile
+                            label="Ilość"
+                            value={
+                                <>
                                     {item.quantity}{' '}
                                     <span className="text-base font-medium text-(--button-text)">
                                         {item.unit}
                                     </span>
-                                </p>
-                            </div>
+                                </>
+                            }
+                            className="flex flex-wrap items-center justify-between gap-4"
+                            labelClassName="text-sm font-medium text-(--button-text)"
+                            valueClassName="mt-1 text-2xl font-semibold text-foreground"
+                        >
                             <Button
                                 type="primary"
                                 size="small"
@@ -94,7 +97,7 @@ export default function ShowThing({
                             >
                                 Edytuj ilość
                             </Button>
-                        </SurfaceBox>
+                        </InfoTile>
                         <div className="flex flex-col gap-3 border-t border-neutral/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <p className="font-semibold text-foreground">

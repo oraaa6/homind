@@ -1,7 +1,7 @@
 import { PrinterOutlined } from '@ant-design/icons';
 import Button from '@/components/Button';
+import InfoTile from '@/components/info-tile';
 import LabelPreview from '@/components/places/label-preview';
-import SurfaceBox from '@/components/surface-box';
 import { usePrintPlaceLabel } from '@/hooks/use-print-place-label';
 import type { Thing, ThingDetails } from '@/pages/things/types';
 
@@ -38,12 +38,13 @@ export default function StorageCard({
                     </Button>
                 </div>
             )}
-            <SurfaceBox className={details.locationHasQr ? 'mt-4' : undefined}>
-                <p className="text-sm text-(--button-text)">
-                    Identyfikator przedmiotu
-                </p>
-                <p className="text-xl font-semibold text-primary">#{item.id}</p>
-            </SurfaceBox>
+            <InfoTile
+                label="Identyfikator przedmiotu"
+                value={`#${item.id}`}
+                className={details.locationHasQr ? 'mt-4' : undefined}
+                labelClassName="text-sm text-(--button-text)"
+                valueClassName="text-xl font-semibold text-primary"
+            />
         </div>
     );
 }
