@@ -12,6 +12,7 @@ use App\Models\Place;
 use App\Models\Thing;
 use App\Services\ActivityLogger;
 use App\Services\ActivityLogPresenter;
+use App\Services\DocumentAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ class ThingController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request, DocumentAssignments $assignments): Response
     {
         $households = $request->user()->households()
             ->with(['places.parent'])
@@ -59,11 +60,13 @@ class ThingController extends Controller
                 'identifier' => $place->identifier,
                 'parent_name' => $place->parent?->name,
                 'household_name' => $household->name,
+                'household_id' => $household->id,
             ]))->values(),
+            'documents' => $assignments->options($request),
         ]);
     }
 
-    public function store(StoreThingRequest $request, ActivityLogger $activityLogger): RedirectResponse
+    public function store(StoreThingRequest $request, ActivityLogger $activityLogger, DocumentAssignments $assignments): RedirectResponse
     {
         $validated = $request->validated();
         $place = Place::query()
@@ -73,7 +76,7 @@ class ThingController extends Controller
             )
             ->findOrFail($validated['place_id']);
 
-        DB::transaction(function () use ($place, $validated, $request, $activityLogger) {
+        $thing = DB::transaction(function () use ($place, $validated, $request, $activityLogger, $assignments): Thing {
             $thing = $place->things()->create([
                 'name' => $validated['name'],
                 'category_id' => $validated['category_id'],
@@ -101,9 +104,12 @@ class ThingController extends Controller
                 place: $place,
                 toPlace: $place,
             );
+            $assignments->sync($request, 'thing', $thing->id, array_values(array_map('intval', $validated['documentIds'] ?? [])), $place->household_id);
+
+            return $thing;
         });
 
-        return to_route('things');
+        return to_route('things.show', $thing->id);
     }
 
     public function updateLocation(
@@ -240,6 +246,7 @@ class ThingController extends Controller
         Request $request,
         string $element,
         ActivityLogPresenter $presenter,
+        DocumentAssignments $assignments,
     ): Response {
         abort_unless(ctype_digit($element), 404);
 
@@ -282,6 +289,7 @@ class ThingController extends Controller
                     'identifier' => $availablePlace->identifier,
                     'parent_name' => $availablePlace->parent?->name,
                     'household_name' => $place->household->name,
+                    'household_id' => $place->household_id,
                 ])
                 ->values(),
             'details' => [
@@ -301,6 +309,7 @@ class ThingController extends Controller
             'history' => Inertia::merge($history)->append(),
             'historyCount' => $historyCount,
             'historyHasMore' => $historyCount > $historyPage * 10,
+            'documents' => $assignments->options($request),
         ]);
     }
 
@@ -327,6 +336,7 @@ class ThingController extends Controller
             'name' => $thing->name,
             'location' => $location.' · '.$place->household->name,
             'placeId' => $place->id,
+            'householdId' => $place->household_id,
             'placeKind' => $place->kind,
             'category' => $thing->category->name,
             'placement' => $thing->placement,

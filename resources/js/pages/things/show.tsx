@@ -8,6 +8,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Form, InputNumber, Modal, Popconfirm, message } from 'antd';
 import { useState } from 'react';
 import Button from '@/components/Button';
+import LinkedDocumentsSection from '@/components/documents/linked-documents-section';
 import Heading from '@/components/heading';
 import InfoTile from '@/components/info-tile';
 import SectionCard from '@/components/section-card';
@@ -15,6 +16,7 @@ import SurfaceBox from '@/components/surface-box';
 import ChangeLocationModal from '@/components/things/change-location-modal';
 import LocationCard from '@/components/things/location-card';
 import LocationHistory from '@/components/things/location-history';
+import type { DocumentOption } from '@/pages/documents/types';
 import { things } from '@/routes';
 import { destroy as destroyThing } from '@/routes/things';
 import { update as updateThingQuantity } from '@/routes/things/quantity';
@@ -28,6 +30,7 @@ export default function ShowThing({
     history,
     historyCount,
     historyHasMore,
+    documents,
 }: {
     item: Thing;
     details: ThingDetails;
@@ -35,6 +38,7 @@ export default function ShowThing({
     history: ActivityEntry[];
     historyCount: number;
     historyHasMore: boolean;
+    documents: DocumentOption[];
 }) {
     const [locationModalOpen, setLocationModalOpen] = useState(false);
     const [quantityModalOpen, setQuantityModalOpen] = useState(false);
@@ -48,7 +52,6 @@ export default function ShowThing({
                 description={`#${item.id}`}
                 backLink={{
                     href: things().url,
-                    label: 'Wróć',
                     onClick: (event) => {
                         event.preventDefault();
                         window.history.back();
@@ -63,6 +66,18 @@ export default function ShowThing({
 
             <div className="flex min-w-0 flex-col gap-5 lg:gap-7">
                 <LocationCard item={item} details={details} />
+                <LinkedDocumentsSection
+                    kind="thing"
+                    id={item.id}
+                    documents={documents}
+                    editableTarget={{
+                        kind: 'thing',
+                        id: item.id,
+                        householdId: item.householdId,
+                        name: item.name,
+                        device: item.requiresMaintenance,
+                    }}
+                />
                 <SectionCard
                     title="Zarządzanie przedmiotem"
                     description="Zmień ilość lub usuń przedmiot z domu."

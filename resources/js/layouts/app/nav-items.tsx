@@ -16,6 +16,7 @@ import { Link, router } from '@inertiajs/react';
 import type { MenuProps } from 'antd';
 import {
     dashboard,
+    cars,
     documents,
     logout,
     maintenance,
@@ -91,7 +92,11 @@ export function getNavItems(): NavItems {
                     icon: <FileTextOutlined />,
                     label: <Link href={documents()}>Dokumenty</Link>,
                 },
-                { key: 'cars', icon: <CarOutlined />, label: 'Samochody' },
+                {
+                    key: cars.url(),
+                    icon: <CarOutlined />,
+                    label: <Link href={cars()}>Samochody</Link>,
+                },
             ],
         },
         {

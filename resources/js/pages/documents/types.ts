@@ -26,10 +26,27 @@ export type DocumentAttachment = {
     downloadUrl: string;
 };
 
-export type DocumentFormData = {
+export type DocumentTarget = {
+    kind: 'car' | 'thing';
+    id: string;
+    name: string;
+    householdId: number | null;
+    device?: boolean;
+};
+
+export type DocumentOption = {
+    id: number;
     householdId: number;
     name: string;
     category: DocumentCategory;
+    expiresAt: string;
+    targets: DocumentTarget[];
+};
+
+export type DocumentFormData = {
+    householdId: number;
+    name: string;
+    category: DocumentCategory | null;
     maintenanceVisitId: string | null;
     keepVisitSnapshot: boolean;
     retainedAttachmentIds: number[];
@@ -37,6 +54,7 @@ export type DocumentFormData = {
     issuedAt: string;
     expiresAt: string;
     notes: string;
+    targets: string[];
 };
 
 export type DocumentRecord = {
@@ -50,4 +68,5 @@ export type DocumentRecord = {
     expiresAt: string;
     notes: string;
     createdAt: string;
+    targets: DocumentTarget[];
 };

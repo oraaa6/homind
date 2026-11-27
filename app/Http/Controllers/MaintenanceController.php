@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateMaintenanceServiceRequest;
 use App\Models\MaintenanceService;
 use App\Models\MaintenanceVisit;
 use App\Models\Thing;
+use App\Services\DocumentAssignments;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -82,7 +83,7 @@ class MaintenanceController extends Controller
         ]);
     }
 
-    public function show(Request $request, int $thing): Response
+    public function show(Request $request, int $thing, DocumentAssignments $assignments): Response
     {
         $device = $this->maintainableThingsQuery($request)
             ->with([
@@ -101,6 +102,7 @@ class MaintenanceController extends Controller
             'services' => $device->maintenanceServices
                 ->map(fn (MaintenanceService $service) => $this->formatService($service))
                 ->values(),
+            'documents' => $assignments->options($request),
         ]);
     }
 
@@ -215,6 +217,7 @@ class MaintenanceController extends Controller
     {
         return [
             'id' => $thing->id,
+            'householdId' => $thing->place->household_id,
             'name' => $thing->name,
             'category' => $thing->category->name,
             'location' => collect([

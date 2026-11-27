@@ -44,6 +44,8 @@ class StoreThingRequest extends FormRequest
             ],
             'needs_packing' => ['sometimes', 'boolean'],
             'requires_maintenance' => ['sometimes', 'boolean'],
+            'documentIds' => ['sometimes', 'array'],
+            'documentIds.*' => ['integer', 'distinct'],
         ];
     }
 

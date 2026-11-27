@@ -5,15 +5,22 @@ import { documents } from '@/routes';
 import { add, show } from '@/routes/documents';
 import type { Household } from '@/types/household';
 import { getSelectedDocumentHouseholdId } from './selected-household';
-import type { DocumentMaintenanceVisit, DocumentRecord } from './types';
+import type {
+    DocumentMaintenanceVisit,
+    DocumentRecord,
+    DocumentTarget,
+} from './types';
 
+type Props = {
+    document: DocumentRecord | null;
+    maintenanceVisits: DocumentMaintenanceVisit[];
+    targets: DocumentTarget[];
+};
 export default function AddDocument({
     document,
     maintenanceVisits,
-}: {
-    document: DocumentRecord | null;
-    maintenanceVisits: DocumentMaintenanceVisit[];
-}) {
+    targets,
+}: Props) {
     const { auth, households = [] } = usePage<{
         households: Household[];
     }>().props;
@@ -29,18 +36,17 @@ export default function AddDocument({
                         ? 'Zmień dane dokumentu lub jego załączniki.'
                         : 'Zapisz gwarancję, polisę, fakturę, paragon lub inny ważny plik.'
                 }
-                backLink={{ href: returnUrl, label: 'Wróć' }}
+                backLink={{ href: returnUrl }}
             />
             <DocumentForm
                 key={document?.id ?? 'new'}
-                households={households}
                 document={document}
                 maintenanceVisits={maintenanceVisits}
-                userId={auth.user.id}
-                initialHouseholdId={getSelectedDocumentHouseholdId(
-                    auth.user.id,
-                    households,
-                )}
+                targets={targets}
+                householdId={
+                    document?.householdId ??
+                    getSelectedDocumentHouseholdId(auth.user.id, households)
+                }
                 onCancel={() => router.visit(returnUrl)}
             />
         </>

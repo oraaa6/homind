@@ -23,7 +23,7 @@ export default function RoutineShow({ routine }: { routine: Routine | null }) {
             <Heading
                 title={routine.name}
                 description="Szczegóły rutyny, nadchodzący termin i historia wykonania."
-                backLink={{ href: routinesRoute().url, label: 'Wróć' }}
+                backLink={{ href: routinesRoute().url }}
                 actions={
                     <RoutineActions routine={routine} onAction={setAction} />
                 }

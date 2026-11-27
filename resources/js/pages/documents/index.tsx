@@ -28,22 +28,22 @@ const sortOptions = [
     { value: SortValue.EarliestDate, label: 'Najbliższy koniec ważności' },
 ];
 
-export default function Documents({
-    documents,
-}: {
+type Props = {
     documents: DocumentRecord[];
-}) {
+};
+export default function Documents({ documents }: Props) {
     const { auth, households = [] } = usePage<{
         households: Household[];
     }>().props;
+
     const [selectedHouseholdId, setSelectedHouseholdId] = useState(() =>
         getSelectedDocumentHouseholdId(auth.user.id, households),
     );
+    
     const householdId = households.some(
         (household) => household.id === selectedHouseholdId,
-    )
-        ? selectedHouseholdId
-        : (households[0]?.id ?? 0);
+    ) ? selectedHouseholdId : (households[0]?.id ?? 0);
+
     const visibleDocuments = documents.filter(
         (document) => document.householdId === householdId,
     );
@@ -67,6 +67,7 @@ export default function Documents({
             ).length,
         })),
     ];
+
     const tableItems = controls.filteredItems.map((document) => ({
         id: document.id,
         title: document.name,

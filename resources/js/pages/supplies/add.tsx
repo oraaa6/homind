@@ -25,7 +25,7 @@ export default function AddSupply({ product }: { product: Supply | null }) {
             <Heading
                 title={product ? 'Edytuj produkt' : 'Dodaj produkt'}
                 description="Uzupełnij informacje o produkcie i jego ilości."
-                backLink={{ href: returnUrl, label: 'Wróć' }}
+                backLink={{ href: returnUrl }}
             />
             <SupplyForm
                 key={product?.id ?? 'new'}

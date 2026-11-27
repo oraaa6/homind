@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, Household> $households
  * @property-read Collection<int, MaintenanceVisit> $maintenanceVisits
+ * @property-read Collection<int, Car> $cars
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -48,6 +49,12 @@ class User extends Authenticatable
     public function maintenanceVisits(): HasMany
     {
         return $this->hasMany(MaintenanceVisit::class);
+    }
+
+    /** @return HasMany<Car, $this> */
+    public function cars(): HasMany
+    {
+        return $this->hasMany(Car::class);
     }
 
     /**

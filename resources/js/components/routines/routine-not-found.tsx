@@ -10,7 +10,7 @@ export default function RoutineNotFound() {
             <Head title="Nie znaleziono rutyny" />
             <Heading
                 title="Nie znaleziono rutyny"
-                backLink={{ href: routinesRoute().url, label: 'Wróć do listy' }}
+                backLink={{ href: routinesRoute().url }}
             />
             <SectionCard>
                 <Empty

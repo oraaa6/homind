@@ -77,7 +77,7 @@ export default function AddRoutine({ routine }: { routine: Routine | null }) {
                         ? 'Zmień czynność, częstotliwość i kolejny termin wykonania.'
                         : 'Określ czynność, częstotliwość i pierwszy termin wykonania.'
                 }
-                backLink={{ href: returnUrl, label: 'Wróć' }}
+                backLink={{ href: returnUrl }}
             />
             <Form
                 key={routine?.id ?? 'new'}

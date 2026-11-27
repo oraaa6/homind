@@ -19,7 +19,9 @@ import { setSelectedDocumentHouseholdId } from './selected-household';
 import type { DocumentAttachment as Attachment, DocumentRecord } from './types';
 import { formatDocumentDate, getDocumentCategoryLabel } from './utils';
 
-function DocumentAttachment({ attachment }: { attachment: Attachment }) {
+type AttachmentProps = { attachment: Attachment };
+
+function DocumentAttachment({ attachment }: AttachmentProps) {
     return (
         <SurfaceBox className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -50,21 +52,32 @@ function DocumentAttachment({ attachment }: { attachment: Attachment }) {
     );
 }
 
-export default function ShowDocument({
-    document,
-}: {
-    document: DocumentRecord;
-}) {
+type DocumentProps = { document: DocumentRecord };
+export default function ShowDocument({ document }: DocumentProps) {
     const { auth, households = [] } = usePage<{
         households: Household[];
     }>().props;
+
     const household = households.find(
         (item) => item.id === document?.householdId,
     );
 
     const returnUrl = documents().url;
+    const targets = document.targets;
+
     const details = [
         { label: 'Rodzaj', value: getDocumentCategoryLabel(document.category) },
+        {
+            label: 'Przypisano do',
+            value: targets.length
+                ? targets
+                      .map(
+                          (target) =>
+                              `${target.kind === 'car' ? 'Samochód' : target.device ? 'Urządzenie' : 'Rzecz'}: ${target.name}`,
+                      )
+                      .join(' · ')
+                : undefined,
+        },
         {
             label: 'Dom',
             value: households.length > 1 ? household?.name : undefined,
@@ -88,6 +101,7 @@ export default function ShowDocument({
                 : undefined,
         },
     ].filter((detail) => detail.value);
+    
     const remove = () => {
         setSelectedDocumentHouseholdId(auth.user.id, document.householdId);
         router.delete(destroy(document.id).url, {
@@ -103,7 +117,6 @@ export default function ShowDocument({
                 description={getDocumentCategoryLabel(document.category)}
                 backLink={{
                     href: returnUrl,
-                    label: 'Wróć',
                     onClick: () =>
                         setSelectedDocumentHouseholdId(
                             auth.user.id,

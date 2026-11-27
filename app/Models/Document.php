@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -39,6 +40,18 @@ class Document extends Model
     public function maintenanceVisit(): BelongsTo
     {
         return $this->belongsTo(MaintenanceVisit::class);
+    }
+
+    /** @return BelongsToMany<Car, $this> */
+    public function cars(): BelongsToMany
+    {
+        return $this->belongsToMany(Car::class);
+    }
+
+    /** @return BelongsToMany<Thing, $this> */
+    public function things(): BelongsToMany
+    {
+        return $this->belongsToMany(Thing::class);
     }
 
     /** @return HasMany<DocumentAttachment, $this> */

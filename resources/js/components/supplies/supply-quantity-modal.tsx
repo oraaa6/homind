@@ -1,6 +1,8 @@
+import type { FormDataErrors } from '@inertiajs/core';
 import { useForm } from '@inertiajs/react';
 import { Form, InputNumber, Modal, message } from 'antd';
 import Button from '@/components/Button';
+import { useFormValidation } from '@/hooks/use-form-validation';
 import type { Supply } from '@/pages/supplies/types';
 import {
     getSupplyQuantityError,
@@ -8,26 +10,38 @@ import {
 } from '@/pages/supplies/validation';
 import { update as updateSupplyQuantity } from '@/routes/supplies/quantity';
 
-export default function SupplyQuantityModal({
-    supply,
-    onClose,
-}: {
+type Props = {
     supply: Supply;
     onClose: () => void;
-}) {
-    const form = useForm<{ quantity: number | null }>({
+};
+
+type SupplyQuantityForm = {
+    quantity: number | null;
+};
+
+function validateSupplyQuantity(
+    data: SupplyQuantityForm,
+): FormDataErrors<SupplyQuantityForm> {
+    const errors: FormDataErrors<SupplyQuantityForm> = {};
+
+    const quantityError = getSupplyQuantityError(data.quantity);
+
+    if (quantityError) {
+        errors.quantity = quantityError;
+    }
+
+    return errors;
+}
+
+export default function SupplyQuantityModal({ supply, onClose }: Props) {
+    const form = useForm<SupplyQuantityForm>({
         quantity: supply.quantity,
     });
+
+    const validate = useFormValidation(form, validateSupplyQuantity);
+
     const submit = () => {
-        if (form.processing) {
-            return;
-        }
-
-        const error = getSupplyQuantityError(form.data.quantity);
-
-        if (error) {
-            form.setError('quantity', error);
-
+        if (form.processing || !validate()) {
             return;
         }
 

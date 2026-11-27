@@ -3,11 +3,13 @@ import type { FormDataErrors } from '@inertiajs/core';
 import { Head, useForm } from '@inertiajs/react';
 import { Form, message } from 'antd';
 import Button from '@/components/Button';
+import DocumentMultiSelect from '@/components/documents/document-multi-select';
 import Heading from '@/components/heading';
 import SectionCard from '@/components/section-card';
 import BasicInformationStep from '@/components/things-steps/basic-information';
 import LocationStep from '@/components/things-steps/location';
 import { useFormValidation } from '@/hooks/use-form-validation';
+import type { DocumentOption } from '@/pages/documents/types';
 import { things } from '@/routes';
 import { add as addThing, store as storeThing } from '@/routes/things';
 import type {
@@ -47,11 +49,17 @@ export default function AddThing({
     categories,
     places,
     units,
+    documents,
 }: {
     categories: ThingCategoryOption[];
     places: ThingPlaceOption[];
     units: ThingUnitOption[];
+    documents: DocumentOption[];
 }) {
+    const documentsForm = useForm<{ selectedIds: number[] }>({
+        selectedIds: [],
+    });
+    const availableDocuments = documents;
     const form = useForm<ThingFormData>({
         name: '',
         category_id: null,
@@ -63,6 +71,10 @@ export default function AddThing({
         requires_maintenance: false,
     });
     const validate = useFormValidation(form, validateThing);
+    const selectedPlace = places.find(
+        (place) => place.id === form.data.place_id,
+    );
+    const selectedHouseholdId = selectedPlace?.household_id ?? null;
 
     return (
         <>
@@ -71,8 +83,7 @@ export default function AddThing({
                 title="Dodaj nowy przedmiot"
                 description="Zarejestruj fizyczny przedmiot w ewidencji domowej i przypisz jego stałe miejsce w przestrzeni."
                 backLink={{
-                    href: things().url,
-                    label: 'Wróć',
+                    href: things().url
                 }}
                 className="mb-8! sm:mb-10!"
             />
@@ -85,9 +96,41 @@ export default function AddThing({
                         return;
                     }
 
+                    if (
+                        documentsForm.data.selectedIds.length &&
+                        (!selectedHouseholdId ||
+                            availableDocuments.some(
+                                (document) =>
+                                    documentsForm.data.selectedIds.includes(
+                                        document.id,
+                                    ) &&
+                                    document.householdId !==
+                                        selectedHouseholdId,
+                            ))
+                    ) {
+                        documentsForm.setError(
+                            'selectedIds',
+                            'Wybierz dokumenty z tego samego domu co lokalizacja przedmiotu.',
+                        );
+
+                        return;
+                    }
+
+                    form.transform((data) => ({
+                        ...data,
+                        documentIds: documentsForm.data.selectedIds,
+                    }));
                     form.post(storeThing().url, {
                         onSuccess: () =>
                             message.success('Przedmiot został dodany.'),
+                        onError: (errors) => {
+                            if (errors.documentIds) {
+                                documentsForm.setError(
+                                    'selectedIds',
+                                    errors.documentIds,
+                                );
+                            }
+                        },
                     });
                 }}
                 className="space-y-5 sm:space-y-7"
@@ -99,6 +142,40 @@ export default function AddThing({
                 />
 
                 <LocationStep form={form} places={places} />
+
+                <SectionCard
+                    number="03"
+                    title="Dokumenty"
+                    description="Przypisz istniejące dokumenty do przedmiotu."
+                    className="xl:p-9"
+                >
+                    <Form.Item
+                        label="Dokumenty"
+                        validateStatus={
+                            documentsForm.errors.selectedIds
+                                ? 'error'
+                                : undefined
+                        }
+                        help={
+                            documentsForm.errors.selectedIds ||
+                            'Ten sam dokument może być przypisany do kilku obiektów z tego samego domu.'
+                        }
+                        className="mb-0!"
+                    >
+                        <DocumentMultiSelect
+                            documents={availableDocuments.filter(
+                                (document) =>
+                                    document.householdId ===
+                                    selectedHouseholdId,
+                            )}
+                            value={documentsForm.data.selectedIds}
+                            onChange={(ids) => {
+                                documentsForm.setData('selectedIds', ids);
+                                documentsForm.clearErrors('selectedIds');
+                            }}
+                        />
+                    </Form.Item>
+                </SectionCard>
 
                 <SectionCard
                     as="div"

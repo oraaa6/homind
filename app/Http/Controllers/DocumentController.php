@@ -7,6 +7,7 @@ use App\Models\Document;
 use App\Models\DocumentAttachment;
 use App\Models\Household;
 use App\Models\MaintenanceVisit;
+use App\Services\DocumentAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -21,14 +22,16 @@ use Throwable;
 
 class DocumentController extends Controller
 {
+    public function __construct(private DocumentAssignments $assignments) {}
+
     public function index(Request $request): Response
     {
         $documents = Document::query()
             ->whereIn('household_id', $request->user()->households()->select('households.id'))
-            ->with(['attachments', 'maintenanceVisit.maintenanceService'])
+            ->with(['attachments', 'maintenanceVisit.maintenanceService', 'cars', 'things.place'])
             ->latest()
             ->get()
-            ->map(fn (Document $document) => $this->present($document));
+            ->map(fn (Document $document) => $this->present($document, $request));
 
         return Inertia::render('documents/index', ['documents' => $documents]);
     }
@@ -38,6 +41,7 @@ class DocumentController extends Controller
         return Inertia::render('documents/add', [
             'document' => null,
             'maintenanceVisits' => $this->availableVisits($request),
+            'targets' => $this->assignments->targets($request),
         ]);
     }
 
@@ -46,17 +50,25 @@ class DocumentController extends Controller
         $this->ensureAccess($request, $document);
 
         return Inertia::render('documents/show', [
-            'document' => $this->present($document->load(['attachments', 'maintenanceVisit.maintenanceService'])),
+            'document' => $this->present($document->load(['attachments', 'maintenanceVisit.maintenanceService', 'cars', 'things.place']), $request),
         ]);
     }
 
     public function edit(Request $request, Document $document): Response
     {
         $this->ensureAccess($request, $document);
+        $record = $this->present($document->load(['attachments', 'maintenanceVisit.maintenanceService', 'cars', 'things.place']), $request);
+        $targets = $this->assignments->targets($request);
+        foreach ($record['targets'] as $linked) {
+            if (! collect($targets)->contains(fn (array $target) => $target['kind'] === $linked['kind'] && $target['id'] === $linked['id'])) {
+                $targets[] = $linked;
+            }
+        }
 
         return Inertia::render('documents/add', [
-            'document' => $this->present($document->load(['attachments', 'maintenanceVisit.maintenanceService'])),
+            'document' => $record,
             'maintenanceVisits' => $this->availableVisits($request),
+            'targets' => $targets,
         ]);
     }
 
@@ -68,13 +80,15 @@ class DocumentController extends Controller
         }
 
         $visit = $this->resolveVisit($request, $data);
+        $targets = $this->assignments->validateTargets($request, $data['targets'] ?? [], (int) $data['householdId']);
         $writtenPaths = [];
         try {
-            $document = DB::transaction(function () use ($request, $data, $visit, &$writtenPaths): Document {
+            $document = DB::transaction(function () use ($request, $data, $visit, $targets, &$writtenPaths): Document {
                 $document = Household::query()
                     ->whereIn('id', $request->user()->households()->select('households.id'))
                     ->findOrFail((int) $data['householdId'])
                     ->documents()->create($this->attributes($data, $visit));
+                $this->assignments->syncDocument($document, $targets);
                 $this->saveFiles($document, $data['files'], $writtenPaths);
 
                 return $document;
@@ -100,10 +114,11 @@ class DocumentController extends Controller
             throw ValidationException::withMessages(['files' => 'Wybierz co najmniej jeden plik dokumentu.']);
         }
         $visit = $this->resolveVisit($request, $data);
+        $targets = $this->assignments->validateTargets($request, $data['targets'] ?? [], (int) $data['householdId'], $document->load(['cars', 'things']));
         $removed = $existing->whereNotIn('id', $retainedIds);
         $writtenPaths = [];
         try {
-            DB::transaction(function () use ($request, $document, $data, $visit, $removed, &$writtenPaths): void {
+            DB::transaction(function () use ($request, $document, $data, $visit, $targets, $removed, &$writtenPaths): void {
                 $sameHousehold = $document->household_id === (int) $data['householdId'];
                 $household = Household::query()->whereIn('id', $request->user()->households()->select('households.id'))
                     ->findOrFail((int) $data['householdId']);
@@ -114,6 +129,7 @@ class DocumentController extends Controller
                     unset($attributes['visit_service_name'], $attributes['visit_device_name'], $attributes['visit_completed_at']);
                 }
                 $document->update($attributes);
+                $this->assignments->syncDocument($document, $targets);
                 $document->attachments()->whereKey($removed->modelKeys())->delete();
                 $this->saveFiles($document, $data['files'] ?? [], $writtenPaths);
             });
@@ -242,7 +258,7 @@ class DocumentController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function present(Document $document): array
+    private function present(Document $document, Request $request): array
     {
         return [
             'id' => $document->id,
@@ -253,6 +269,7 @@ class DocumentController extends Controller
             'expiresAt' => $document->expires_at?->toDateString() ?? '',
             'notes' => $document->notes ?? '',
             'createdAt' => $document->created_at?->toIso8601String() ?? '',
+            'targets' => $this->assignments->targetsFor($document),
             'maintenanceVisit' => $document->visit_completed_at ? [
                 'id' => $document->maintenance_visit_id ? (string) $document->maintenance_visit_id : null,
                 'householdId' => $document->household_id,

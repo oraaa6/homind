@@ -24,7 +24,7 @@ export default function Heading({
     actions?: ReactNode;
     backLink?: {
         href: string;
-        label: string;
+        label?: string;
         onClick?: (event: MouseEvent) => void;
     };
     className?: string;
@@ -45,7 +45,7 @@ export default function Heading({
                         className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-(--button-text) hover:text-primary sm:mb-7 sm:text-base"
                     >
                         <ArrowLeftOutlined aria-hidden="true" />
-                        {backLink.label}
+                        {backLink.label || "Wróć"}
                     </Link>
                 )}
                 <h2

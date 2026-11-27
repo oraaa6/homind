@@ -3,10 +3,12 @@ import { Head } from '@inertiajs/react';
 import { Empty } from 'antd';
 import { useEffect, useState } from 'react';
 import Button from '@/components/Button';
+import LinkedDocumentsSection from '@/components/documents/linked-documents-section';
 import Heading from '@/components/heading';
 import MaintenanceCompletionModal from '@/components/maintenance/maintenance-completion-modal';
 import MaintenanceServiceCard from '@/components/maintenance/maintenance-service-card';
 import SectionCard from '@/components/section-card';
+import type { DocumentOption } from '@/pages/documents/types';
 import { maintenance } from '@/routes';
 import { add as addMaintenance } from '@/routes/maintenance';
 import type { MaintenanceDevice, MaintenanceService } from './types';
@@ -14,9 +16,11 @@ import type { MaintenanceDevice, MaintenanceService } from './types';
 export default function MaintenanceShow({
     device,
     services,
+    documents,
 }: {
     device: MaintenanceDevice;
     services: MaintenanceService[];
+    documents: DocumentOption[];
 }) {
     const [completionService, setCompletionService] =
         useState<MaintenanceService | null>(null);
@@ -55,13 +59,25 @@ export default function MaintenanceShow({
                     title={device.name}
                     description={device.category}
                     backLink={{
-                        href: maintenance().url,
-                        label: 'Wróć',
+                        href: maintenance().url
                     }}
                     primaryButtonProps={{
                         href: formUrl,
                         icon: <PlusOutlined />,
                         children: 'Dodaj plan serwisu',
+                    }}
+                />
+
+                <LinkedDocumentsSection
+                    kind="thing"
+                    id={String(device.id)}
+                    documents={documents}
+                    editableTarget={{
+                        kind: 'thing',
+                        id: String(device.id),
+                        householdId: device.householdId,
+                        name: device.name,
+                        device: true,
                     }}
                 />
 

@@ -1,3 +1,6 @@
+import { PlusOutlined } from '@ant-design/icons';
+import { Head, Link } from '@inertiajs/react';
+import { Alert, Tag } from 'antd';
 import Button from '@/components/Button';
 import Filters from '@/components/filters';
 import Heading from '@/components/heading';
@@ -10,9 +13,6 @@ import {
     add as addMaintenance,
     show as showMaintenance,
 } from '@/routes/maintenance';
-import { PlusOutlined } from '@ant-design/icons';
-import { Head, Link } from '@inertiajs/react';
-import { Alert, Tag } from 'antd';
 import type { MaintenanceIndexDevice, MaintenanceService } from './types';
 import {
     formatMaintenanceDate,

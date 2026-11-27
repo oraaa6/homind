@@ -37,6 +37,8 @@ class DocumentRequest extends FormRequest
             'expiresAt' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issuedAt'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'maintenanceVisitId' => ['nullable', 'integer'],
+            'targets' => ['sometimes', 'array'],
+            'targets.*' => ['required', 'string', 'regex:/^(car|thing):[1-9][0-9]*$/', 'distinct'],
             'keepVisitSnapshot' => ['sometimes', 'boolean'],
             'retainedAttachmentIds' => ['sometimes', 'array'],
             'retainedAttachmentIds.*' => ['integer', 'distinct'],

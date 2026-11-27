@@ -100,7 +100,6 @@ export default function ShowSupply({ product }: { product: Supply }) {
                     href: supplies({
                         query: { household: product.householdId },
                     }).url,
-                    label: 'Wróć',
                 }}
                 actions={
                     <Dropdown

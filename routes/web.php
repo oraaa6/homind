@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\CarController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\DocumentTargetController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\PlaceController;
@@ -20,9 +22,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
 
     Route::inertia('to-do', 'to-do/index')->name('to-do');
+    Route::get('cars', [CarController::class, 'index'])->name('cars');
+    Route::get('cars/add', [CarController::class, 'create'])->name('cars.add');
+    Route::post('cars', [CarController::class, 'store'])->name('cars.store');
+    Route::get('cars/{car}/edit', [CarController::class, 'edit'])->whereNumber('car')->name('cars.edit');
+    Route::get('cars/{car}', [CarController::class, 'show'])->whereNumber('car')->name('cars.show');
+    Route::put('cars/{car}', [CarController::class, 'update'])->whereNumber('car')->name('cars.update');
+    Route::delete('cars/{car}', [CarController::class, 'destroy'])->whereNumber('car')->name('cars.destroy');
+    Route::patch('cars/{car}/mileage', [CarController::class, 'updateMileage'])->whereNumber('car')->name('cars.mileage.update');
+    Route::post('cars/{car}/deadlines', [CarController::class, 'storeDeadline'])->whereNumber('car')->name('cars.deadlines.store');
+    Route::put('cars/{car}/deadlines/{deadline}', [CarController::class, 'updateDeadline'])->whereNumber(['car', 'deadline'])->name('cars.deadlines.update');
+    Route::delete('cars/{car}/deadlines/{deadline}', [CarController::class, 'destroyDeadline'])->whereNumber(['car', 'deadline'])->name('cars.deadlines.destroy');
+    Route::post('cars/{car}/deadlines/{deadline}/complete', [CarController::class, 'completeDeadline'])->whereNumber(['car', 'deadline'])->name('cars.deadlines.complete');
+    Route::post('cars/{car}/history', [CarController::class, 'storeHistory'])->whereNumber('car')->name('cars.history.store');
+    Route::put('cars/{car}/history/{entry}', [CarController::class, 'updateHistory'])->whereNumber(['car', 'entry'])->name('cars.history.update');
+    Route::delete('cars/{car}/history/{entry}', [CarController::class, 'destroyHistory'])->whereNumber(['car', 'entry'])->name('cars.history.destroy');
     Route::get('documents', [DocumentController::class, 'index'])->name('documents');
     Route::get('documents/add', [DocumentController::class, 'create'])->name('documents.add');
     Route::post('documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::put('documents/targets/{kind}/{target}', [DocumentTargetController::class, 'update'])->whereIn('kind', ['car', 'thing'])->whereNumber('target')->name('documents.targets.update');
     Route::get('documents/{document}/edit', [DocumentController::class, 'edit'])->whereNumber('document')->name('documents.edit');
     Route::get('documents/{document}', [DocumentController::class, 'show'])->whereNumber('document')->name('documents.show');
     Route::put('documents/{document}', [DocumentController::class, 'update'])->whereNumber('document')->name('documents.update');

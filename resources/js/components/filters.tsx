@@ -124,7 +124,7 @@ export default function Filters({
 
             <div
                 className={clsx(
-                    'order-2 flex h-10 items-center gap-2 rounded-xl px-3 text-xs text-(--button-text) focus-within:ring-2 focus-within:ring-primary/40 sm:h-11 sm:px-4 sm:text-sm xl:order-3',
+                    'order-2 flex h-12 items-center gap-2 rounded-xl px-3 text-xs text-(--button-text) focus-within:ring-2 focus-within:ring-primary/40 sm:px-4 sm:text-sm xl:order-3',
                     isMuted ? 'bg-surface-muted' : 'bg-background',
                 )}
             >

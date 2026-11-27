@@ -44,7 +44,6 @@
     --breakpoint-3xl: 1980px;
 }
 
-
 :root {
     /* Colors */
     --background: #fbf9f6;
@@ -116,6 +115,59 @@
     --font-weight--500: 500;
     --font-weight--600: 600;
     --font-weight--700: 700;
+}
+
+.ant-select {
+    --ant-select-height: 48px !important;
+}
+
+.car-field.ant-input,
+.car-field.ant-picker,
+.car-field.ant-input-number {
+    min-height: 48px;
+    background-color: var(--tertiary) !important;
+}
+
+input.car-field.ant-input,
+.car-field.ant-picker,
+.car-field.ant-input-number {
+    height: 48px !important;
+}
+
+.car-field.ant-picker,
+.car-field.ant-select,
+.car-field.ant-input-number {
+    width: 100% !important;
+}
+
+.car-number-group {
+    display: flex !important;
+    width: 100% !important;
+}
+
+.car-number-group .ant-input-number {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 0 !important;
+}
+
+.car-field .ant-input-number-input,
+.car-field.ant-input-number .ant-input-number-input {
+    height: 46px;
+}
+
+.car-number-group .ant-input-number-addon {
+    display: flex;
+    height: 48px;
+    align-items: center;
+    background-color: var(--tertiary);
+}
+
+.car-field.ant-input::placeholder,
+.car-field input::placeholder,
+.car-field .ant-select-selection-placeholder {
+    color: var(--neutral) !important;
+    opacity: 1;
 }
 
 html,

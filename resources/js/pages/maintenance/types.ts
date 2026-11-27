@@ -17,6 +17,7 @@ export type MaintenanceService = {
 
 export type MaintenanceDevice = {
     id: number;
+    householdId: number;
     name: string;
     category: string;
 };

@@ -61,8 +61,7 @@ export default function AddPlace({
                 title="Dodaj nową lokalizację lub pojemnik"
                 description="Zdefiniuj stałe miejsce składowania (strefa, regał, szafa) lub ruchomy pojemnik. Każdy obiekt może posiadać unikalny kod QR ułatwiający natychmiastowe odnajdywanie rzeczy skanerem."
                 backLink={{
-                    href: places().url,
-                    label: 'Wróć',
+                    href: places().url
                 }}
                 className="mb-8 sm:mb-10"
             />

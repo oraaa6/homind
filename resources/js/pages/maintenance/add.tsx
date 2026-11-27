@@ -3,11 +3,11 @@ import { Head, useForm } from '@inertiajs/react';
 import { Form, message } from 'antd';
 import Button from '@/components/Button';
 import Heading from '@/components/heading';
-import SectionCard from '@/components/section-card';
 import BasicInformationStep from '@/components/maintenance-steps/basic-information';
 import NotesStep from '@/components/maintenance-steps/notes';
 import ProviderBudgetStep from '@/components/maintenance-steps/provider-budget';
 import ScheduleStep from '@/components/maintenance-steps/schedule';
+import SectionCard from '@/components/section-card';
 import { maintenance } from '@/routes';
 import {
     add as addMaintenance,
@@ -28,15 +28,16 @@ import {
     toMaintenanceRequestData,
 } from './utils';
 
+type Props = {
+    maintainableThings: MaintenanceThingOption[];
+    selectedThingId: number | null;
+    service: MaintenanceService | null;
+};
 export default function AddMaintenance({
     maintainableThings,
     selectedThingId,
     service,
-}: {
-    maintainableThings: MaintenanceThingOption[];
-    selectedThingId: number | null;
-    service: MaintenanceService | null;
-}) {
+}: Props) {
     const initialValues = getMaintenanceFormInitialValues(
         service,
         selectedThingId,
@@ -80,7 +81,6 @@ export default function AddMaintenance({
                 }
                 backLink={{
                     href: returnUrl,
-                    label: 'Wróć',
                 }}
                 className="mb-8! sm:mb-10!"
             />

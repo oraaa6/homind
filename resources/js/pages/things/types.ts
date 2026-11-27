@@ -7,6 +7,7 @@ export type Thing = {
     name: string;
     location: string;
     placeId: number;
+    householdId: number;
     placeKind: PlaceType;
     storagePlaceName?: string | null;
     category: string;
@@ -49,6 +50,7 @@ export type ThingPlaceOption = {
     identifier: string | null;
     parent_name: string | null;
     household_name: string;
+    household_id: number;
 };
 
 export type ThingCategoryOption = {

@@ -1,4 +1,5 @@
 import { DownloadOutlined, PlusOutlined } from '@ant-design/icons';
+import type { FormDataErrors } from '@inertiajs/core';
 import { useForm } from '@inertiajs/react';
 import { Form, Progress, Tabs, message } from 'antd';
 import dayjs from 'dayjs';
@@ -8,6 +9,7 @@ import SectionCard from '@/components/section-card';
 import PurchaseConfirmation from '@/components/supplies/purchase-confirmation';
 import ShoppingHistory from '@/components/supplies/shopping-history';
 import ShoppingItemsTable from '@/components/supplies/shopping-items-table';
+import { useFormValidation } from '@/hooks/use-form-validation';
 import useListControls from '@/hooks/use-list-controls';
 import {
     getPurchasedQuantity,
@@ -30,6 +32,46 @@ import {
 } from '@/pages/supplies/validation';
 import { store as storePurchase } from '@/routes/purchases';
 
+function validateShoppingList(
+    data: PurchaseFormData,
+    selected: ShoppingItem[],
+): FormDataErrors<PurchaseFormData> {
+    const errors: FormDataErrors<PurchaseFormData> = {};
+
+    const dateError = getPurchaseDateError(data.purchasedAt);
+
+    if (dateError) {
+        errors.purchasedAt = dateError;
+    }
+
+    if (data.store.length > supplyFieldLimits.store) {
+        errors.store = `Nazwa sklepu może mieć maksymalnie ${supplyFieldLimits.store} znaków.`;
+    }
+
+    for (const item of selected) {
+        const quantity = getPurchasedQuantity(item, data.quantities);
+        const error = getSupplyQuantityError(quantity, 0.01);
+
+        if (error) {
+            errors[`quantities.${item.id}`] = error;
+            errors.quantities ??= `Popraw kupioną ilość produktu „${item.name}”. ${error}`;
+        }
+    }
+
+    return errors;
+}
+
+type Props = {
+    items: ShoppingItem[];
+    history: PurchaseRecord[];
+    products: Supply[];
+    householdId: number;
+    onAdd: () => void;
+    onEdit: (item: ShoppingItem) => void;
+    onToggle: (id: string) => void;
+    onRemove: (id: string) => void;
+};
+
 export default function ShoppingList({
     items,
     history,
@@ -39,16 +81,7 @@ export default function ShoppingList({
     onEdit,
     onToggle,
     onRemove,
-}: {
-    items: ShoppingItem[];
-    history: PurchaseRecord[];
-    products: Supply[];
-    householdId: number;
-    onAdd: () => void;
-    onEdit: (item: ShoppingItem) => void;
-    onToggle: (id: string) => void;
-    onRemove: (id: string) => void;
-}) {
+}: Props) {
     const [view, setView] = useState('active');
     const form = useForm<PurchaseFormData>({
         householdId,
@@ -65,50 +98,22 @@ export default function ShoppingList({
         pageSize: 8,
     });
 
+    const validate = useFormValidation(form, (data) =>
+        validateShoppingList(data, selected),
+    );
+
     const confirm = () => {
-        if (form.processing) {
+        if (form.processing || !selected.length || !validate()) {
             return;
         }
 
         const quantities: Record<string, number> = {};
-        form.clearErrors();
-
-        const dateError = getPurchaseDateError(form.data.purchasedAt);
-
-        if (dateError) {
-            form.setError('purchasedAt', dateError);
-
-            return;
-        }
-
-        if (form.data.store.length > supplyFieldLimits.store) {
-            form.setError(
-                'store',
-                `Nazwa sklepu może mieć maksymalnie ${supplyFieldLimits.store} znaków.`,
-            );
-
-            return;
-        }
 
         for (const item of selected) {
-            const quantity = getPurchasedQuantity(item, form.data.quantities);
-            const error = getSupplyQuantityError(quantity, 0.01);
-
-            if (error || quantity === null) {
-                form.setError(`quantities.${item.id}`, error!);
-                form.setError(
-                    'quantities',
-                    `Popraw kupioną ilość produktu „${item.name}”. ${error}`,
-                );
-
-                return;
-            }
-
-            quantities[item.id] = quantity;
-        }
-
-        if (!selected.length) {
-            return;
+            quantities[item.id] = getPurchasedQuantity(
+                item,
+                form.data.quantities,
+            )!;
         }
 
         form.transform((data) => ({

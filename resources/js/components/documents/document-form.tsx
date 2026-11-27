@@ -3,49 +3,46 @@ import {
     FileAddOutlined,
     SaveOutlined,
 } from '@ant-design/icons';
+import type { FormDataErrors } from '@inertiajs/core';
 import { useForm } from '@inertiajs/react';
 import { DatePicker, Form, Input, Select, message } from 'antd';
 import dayjs from 'dayjs';
 import Button from '@/components/Button';
 import SectionCard from '@/components/section-card';
-import { setSelectedDocumentHouseholdId } from '@/pages/documents/selected-household';
-import { DocumentCategory } from '@/pages/documents/types';
+import { useFormValidation } from '@/hooks/use-form-validation';
 import type {
     DocumentFormData,
     DocumentMaintenanceVisit,
     DocumentRecord,
+    DocumentTarget,
 } from '@/pages/documents/types';
+import { DocumentCategory } from '@/pages/documents/types';
 import {
     documentCategoryOptions,
     formatDocumentDate,
     validateDocumentFiles,
 } from '@/pages/documents/utils';
 import { store, update } from '@/routes/documents';
-import type { Household } from '@/types/household';
+
+type Props = {
+    document: DocumentRecord | null;
+    householdId: number;
+    maintenanceVisits: DocumentMaintenanceVisit[];
+    targets: DocumentTarget[];
+    onCancel: () => void;
+};
 
 export default function DocumentForm({
-    households,
     document,
+    householdId,
     maintenanceVisits,
-    userId,
-    initialHouseholdId,
+    targets,
     onCancel,
-}: {
-    households: Household[];
-    document: DocumentRecord | null;
-    maintenanceVisits: DocumentMaintenanceVisit[];
-    userId: number;
-    initialHouseholdId?: number;
-    onCancel: () => void;
-}) {
+}: Props) {
     const form = useForm<DocumentFormData>({
-        householdId:
-            document?.householdId ??
-            initialHouseholdId ??
-            households[0]?.id ??
-            0,
+        householdId: document?.householdId ?? householdId,
         name: document?.name ?? '',
-        category: document?.category ?? DocumentCategory.Warranty,
+        category: document?.category ?? null,
         maintenanceVisitId: document?.maintenanceVisit?.id ?? null,
         keepVisitSnapshot: Boolean(
             document?.maintenanceVisit && !document.maintenanceVisit.id,
@@ -56,88 +53,82 @@ export default function DocumentForm({
         issuedAt: document?.issuedAt ?? '',
         expiresAt: document?.expiresAt ?? '',
         notes: document?.notes ?? '',
+        targets:
+            document?.targets.map((target) => `${target.kind}:${target.id}`) ??
+            [],
     });
     const visibleVisits = maintenanceVisits.filter(
         (visit) => visit.householdId === form.data.householdId,
     );
+    const targetOptions = targets.filter(
+        (target) =>
+            target.householdId === null ||
+            target.householdId === form.data.householdId,
+    );
+
     const fileError =
         form.errors.files ??
         Object.entries(form.errors).find(([field]) =>
             field.startsWith('files.'),
         )?.[1];
 
-    const submit = () => {
-        form.clearErrors();
-        const name = form.data.name.trim();
+    function validateDocument(
+        data: DocumentFormData,
+    ): FormDataErrors<DocumentFormData> {
+        const errors: FormDataErrors<DocumentFormData> = {};
+        const name = data.name.trim();
 
         if (
-            !households.some(
-                (household) => household.id === form.data.householdId,
-            )
+            data.maintenanceVisitId &&
+            !visibleVisits.some((visit) => visit.id === data.maintenanceVisitId)
         ) {
-            form.setError('householdId', 'Wybierz dom.');
-
-            return;
-        }
-
-        if (
-            form.data.maintenanceVisitId &&
-            !visibleVisits.some(
-                (visit) => visit.id === form.data.maintenanceVisitId,
-            )
-        ) {
-            form.setError(
-                'maintenanceVisitId',
-                'Wybierz przegląd z tego samego domu co dokument.',
-            );
-
-            return;
+            errors.maintenanceVisitId =
+                'Wybierz przegląd z tego samego domu co dokument.';
         }
 
         if (!name) {
-            form.setError('name', 'Podaj nazwę dokumentu.');
+            errors.name = 'Podaj nazwę dokumentu.';
+        }
 
-            return;
+        if (!data.category) {
+            errors.category = 'Wybierz rodzaj dokumentu.';
         }
 
         const filesError = validateDocumentFiles(
-            form.data.files,
-            form.data.retainedAttachmentIds.length,
+            data.files,
+            data.retainedAttachmentIds.length,
         );
 
         if (filesError) {
-            form.setError('files', filesError);
-
-            return;
+            errors.files = filesError;
         }
 
-        if (
-            form.data.issuedAt &&
-            form.data.expiresAt &&
-            form.data.expiresAt < form.data.issuedAt
-        ) {
-            form.setError(
-                'expiresAt',
-                'Data ważności nie może być wcześniejsza niż data dokumentu.',
-            );
-
-            return;
+        if (data.issuedAt && data.expiresAt && data.expiresAt < data.issuedAt) {
+            errors.expiresAt =
+                'Data ważności nie może być wcześniejsza niż data dokumentu.';
         }
 
-        form.transform((data) => ({
-            ...data,
-            name,
-            notes: data.notes.trim(),
-            ...(document ? { _method: 'put' } : {}),
-        }));
-        form.post(document ? update(document.id).url : store().url, {
-            onSuccess: () => {
-                setSelectedDocumentHouseholdId(userId, form.data.householdId);
-                message.success(
-                    document ? 'Zmiany zapisane.' : 'Dokument dodany.',
-                );
-            },
-        });
+        return errors;
+    }
+
+    const validate = useFormValidation(form, validateDocument);
+
+    const submit = () => {
+        if (!form.processing && validate()) {
+            form.transform((data) => ({
+                ...data,
+                name: data.name.trim(),
+                notes: data.notes.trim(),
+                ...(document ? { _method: 'put' } : {}),
+            }));
+            form.post(document ? update(document.id).url : store().url, {
+                onSuccess: () => {
+                    message.success(
+                        document ? 'Zmiany zapisane.' : 'Dokument dodany.',
+                    );
+                },
+            });
+        }
     };
 
     return (
@@ -152,37 +143,6 @@ export default function DocumentForm({
                 title="Podstawowe informacje"
                 className="xl:p-9"
             >
-                {households.length > 1 && (
-                    <Form.Item
-                        label="Dom"
-                        required
-                        validateStatus={
-                            form.errors.householdId ? 'error' : undefined
-                        }
-                        help={form.errors.householdId}
-                    >
-                        <Select
-                            size="large"
-                            value={form.data.householdId}
-                            options={households.map((household) => ({
-                                value: household.id,
-                                label: household.name,
-                            }))}
-                            onChange={(value) => {
-                                form.setData((data) => ({
-                                    ...data,
-                                    householdId: value,
-                                    maintenanceVisitId: null,
-                                    keepVisitSnapshot: false,
-                                }));
-                                form.clearErrors(
-                                    'householdId',
-                                    'maintenanceVisitId',
-                                );
-                            }}
-                        />
-                    </Form.Item>
-                )}
                 <Form.Item
                     label="Nazwa dokumentu"
                     required
@@ -201,64 +161,136 @@ export default function DocumentForm({
                         className="bg-tertiary!"
                     />
                 </Form.Item>
-                <Form.Item label="Rodzaj dokumentu" required>
-                    <Select
-                        size="large"
-                        value={form.data.category}
-                        options={documentCategoryOptions}
-                        onChange={(value) => form.setData('category', value)}
-                    />
-                </Form.Item>
                 <Form.Item
-                    label="Wykonany przegląd (opcjonalnie)"
-                    validateStatus={
-                        form.errors.maintenanceVisitId ? 'error' : undefined
-                    }
-                    help={
-                        form.errors.maintenanceVisitId ||
-                        'Dokument pozostanie dostępny również po usunięciu serwisu.'
-                    }
-                    className="mb-0!"
+                    label="Rodzaj dokumentu"
+                    required
+                    validateStatus={form.errors.category ? 'error' : undefined}
+                    help={form.errors.category}
                 >
                     <Select
                         size="large"
-                        allowClear
-                        showSearch
-                        optionFilterProp="label"
-                        value={form.data.maintenanceVisitId ?? undefined}
-                        placeholder="Bez powiązania z przeglądem"
-                        options={visibleVisits.map((visit) => ({
-                            value: visit.id!,
-                            label: `${visit.serviceName} · ${visit.deviceName} · ${formatDocumentDate(visit.completedAt)}`,
-                        }))}
+                        value={form.data.category ?? undefined}
+                        placeholder="Wybierz rodzaj dokumentu"
+                        options={documentCategoryOptions}
                         onChange={(value) => {
-                            form.setData((data) => ({
-                                ...data,
-                                maintenanceVisitId: value ?? null,
-                                keepVisitSnapshot: false,
-                            }));
-                            form.clearErrors('maintenanceVisitId');
+                            form.setData('category', value);
+                            form.clearErrors('category');
                         }}
                     />
-                    {form.data.keepVisitSnapshot && (
-                        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-(--button-text)">
-                            <span>
-                                Dane usuniętego przeglądu pozostaną przy
-                                dokumencie.
-                            </span>
-                            <Button
-                                type="link"
-                                size="small"
-                                htmlType="button"
-                                onClick={() =>
-                                    form.setData('keepVisitSnapshot', false)
-                                }
-                            >
-                                Usuń powiązanie
-                            </Button>
-                        </div>
-                    )}
                 </Form.Item>
+                <Form.Item
+                    label="Przypisz do"
+                    validateStatus={form.errors.targets ? 'error' : undefined}
+                    help={
+                        form.errors.targets || 'Możesz wybrać kilka obiektów.'
+                    }
+                >
+                    <Select
+                        size="large"
+                        className="w-full!"
+                        mode="multiple"
+                        maxTagCount="responsive"
+                        showSearch
+                        optionFilterProp="label"
+                        placeholder="Wybierz obiekty"
+                        value={form.data.targets}
+                        options={[
+                            {
+                                label: 'Samochody',
+                                options: targetOptions
+                                    .filter((item) => item.kind === 'car')
+                                    .map((item) => ({
+                                        value: `car:${item.id}`,
+                                        label: item.name,
+                                    })),
+                            },
+                            {
+                                label: 'Rzeczy',
+                                options: targetOptions
+                                    .filter(
+                                        (item) =>
+                                            item.kind === 'thing' &&
+                                            !item.device,
+                                    )
+                                    .map((item) => ({
+                                        value: `thing:${item.id}`,
+                                        label: item.name,
+                                    })),
+                            },
+                            {
+                                label: 'Urządzenia',
+                                options: targetOptions
+                                    .filter(
+                                        (item) =>
+                                            item.kind === 'thing' &&
+                                            item.device,
+                                    )
+                                    .map((item) => ({
+                                        value: `thing:${item.id}`,
+                                        label: item.name,
+                                    })),
+                            },
+                        ]}
+                        onChange={(value) => {
+                            form.setData('targets', value);
+                            form.clearErrors('targets');
+                        }}
+                    />
+                </Form.Item>
+                {(form.data.category === DocumentCategory.InspectionReport ||
+                    form.data.maintenanceVisitId ||
+                    form.data.keepVisitSnapshot) && (
+                    <Form.Item
+                        label="Wykonany przegląd (opcjonalnie)"
+                        validateStatus={
+                            form.errors.maintenanceVisitId ? 'error' : undefined
+                        }
+                        help={
+                            form.errors.maintenanceVisitId ||
+                            'Dokument pozostanie dostępny również po usunięciu serwisu.'
+                        }
+                        className="mb-0!"
+                    >
+                        <Select
+                            size="large"
+                            allowClear
+                            showSearch
+                            optionFilterProp="label"
+                            value={form.data.maintenanceVisitId ?? undefined}
+                            placeholder="Bez powiązania z przeglądem"
+                            options={visibleVisits.map((visit) => ({
+                                value: visit.id!,
+                                label: `${visit.serviceName} · ${visit.deviceName} · ${formatDocumentDate(visit.completedAt)}`,
+                            }))}
+                            onChange={(value) => {
+                                form.setData((data) => ({
+                                    ...data,
+                                    maintenanceVisitId: value ?? null,
+                                    keepVisitSnapshot: false,
+                                }));
+                                form.clearErrors('maintenanceVisitId');
+                            }}
+                        />
+                        {form.data.keepVisitSnapshot && (
+                            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-(--button-text)">
+                                <span>
+                                    Dane usuniętego przeglądu pozostaną przy
+                                    dokumencie.
+                                </span>
+                                <Button
+                                    type="link"
+                                    size="small"
+                                    htmlType="button"
+                                    onClick={() =>
+                                        form.setData('keepVisitSnapshot', false)
+                                    }
+                                >
+                                    Usuń powiązanie
+                                </Button>
+                            </div>
+                        )}
+                    </Form.Item>
+                )}
             </SectionCard>
             <SectionCard number="02" title="Pliki i daty" className="xl:p-9">
                 <Form.Item
@@ -294,7 +326,13 @@ export default function DocumentForm({
                                 form.setError('files', error);
                             } else {
                                 form.setData('files', nextFiles);
-                                form.clearErrors();
+                                form.clearErrors(
+                                    'files',
+                                    ...Object.keys(form.errors).filter(
+                                        (field): field is `files.${number}` =>
+                                            field.startsWith('files.'),
+                                    ),
+                                );
                             }
 
                             event.target.value = '';
@@ -329,7 +367,7 @@ export default function DocumentForm({
                                                         id !== attachment.id,
                                                 ),
                                         }));
-                                        form.clearErrors();
+                                        form.clearErrors('files');
                                     }}
                                 />
                             </div>
@@ -358,7 +396,7 @@ export default function DocumentForm({
                                                         fileIndex !== index,
                                                 ),
                                             }));
-                                            form.clearErrors();
+                                            form.clearErrors('files');
                                         }}
                                     />
                                 </li>
@@ -453,7 +491,7 @@ export default function DocumentForm({
                     size="small"
                     htmlType="submit"
                     icon={document ? <SaveOutlined /> : <FileAddOutlined />}
-                    disabled={!households.length || form.processing}
+                    disabled={!form.data.householdId || form.processing}
                     loading={form.processing}
                 >
                     {document ? 'Zapisz zmiany' : 'Dodaj dokument'}

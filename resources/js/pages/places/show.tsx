@@ -65,8 +65,7 @@ export default function ShowPlace({
                 title={place.name}
                 description={`${place.qrCode ? `#${place.id} · ` : ''}${placeKinds[place.kind].label} · ${room}`}
                 backLink={{
-                    href: places().url,
-                    label: 'Wróć',
+                    href: places().url
                 }}
                 actions={
                     <Popconfirm
