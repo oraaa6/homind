@@ -18,6 +18,7 @@ import {
     dashboard,
     cars,
     documents,
+    expenses,
     logout,
     maintenance,
     places,
@@ -105,9 +106,9 @@ export function getNavItems(): NavItems {
             type: 'group',
             children: [
                 {
-                    key: 'expenses',
+                    key: expenses.url(),
                     icon: <DatabaseOutlined />,
-                    label: 'Wydatki',
+                    label: <Link href={expenses()}>Wydatki</Link>,
                 },
                 {
                     key: 'stats',

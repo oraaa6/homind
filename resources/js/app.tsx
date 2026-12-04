@@ -1,5 +1,6 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { ConfigProvider } from 'antd';
+import 'dayjs/locale/pl';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';

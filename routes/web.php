@@ -4,6 +4,7 @@ use App\Http\Controllers\CarController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentTargetController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\PlaceController;
@@ -22,6 +23,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
 
     Route::inertia('to-do', 'to-do/index')->name('to-do');
+    Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses');
+    Route::get('expenses/categories', [ExpenseController::class, 'categoriesPage'])->name('expenses.categories');
+    Route::get('expenses/add', [ExpenseController::class, 'create'])->name('expenses.add');
+    Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+    Route::get('expenses/{expense}/edit', [ExpenseController::class, 'edit'])->whereNumber('expense')->name('expenses.edit');
+    Route::put('expenses/{expense}', [ExpenseController::class, 'update'])->whereNumber('expense')->name('expenses.update');
+    Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->whereNumber('expense')->name('expenses.destroy');
     Route::get('cars', [CarController::class, 'index'])->name('cars');
     Route::get('cars/add', [CarController::class, 'create'])->name('cars.add');
     Route::post('cars', [CarController::class, 'store'])->name('cars.store');

@@ -117,8 +117,62 @@
     --font-weight--700: 700;
 }
 
-.ant-select {
-    --ant-select-height: 48px !important;
+.expense-history-table .ant-table {
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--white);
+    box-shadow: 0 1px 2px var(--todo-filter-shadow);
+}
+
+.ant-select-dropdown
+    .ant-select-item-option-selected.ant-select-item-option-active:not(
+        .ant-select-item-option-disabled
+    ) {
+    background-color: var(--primary);
+}
+
+.ant-select-dropdown
+    .ant-select-item-option-selected:not(.ant-select-item-option-disabled)
+    .ant-select-item-option-state {
+    color: var(--white);
+}
+
+.expense-filter-dropdown .ant-dropdown-menu-item-selected {
+    background-color: var(--primary) !important;
+    color: var(--white) !important;
+}
+
+.expense-history-table .ant-table-thead > tr > th {
+    background: var(--surface-muted);
+    color: var(--button-text);
+}
+
+.expense-history-table .ant-table-tbody > tr > td {
+    padding: 0.625rem 0.75rem;
+}
+
+.expense-history-table .ant-table-pagination.ant-pagination {
+    row-gap: 0.75rem;
+    margin: 1rem 0 0;
+}
+
+.expense-history-table .ant-pagination .ant-pagination-total-text {
+    height: auto;
+    margin-inline-end: auto;
+    color: var(--button-text);
+    font-size: 0.875rem;
+}
+
+@media (width < 40rem) {
+    .expense-history-table .ant-table-pagination.ant-pagination {
+        justify-content: center;
+    }
+
+    .expense-history-table .ant-pagination .ant-pagination-total-text {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+    }
 }
 
 .car-field.ant-input,

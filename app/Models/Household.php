@@ -75,4 +75,16 @@ class Household extends Model
     {
         return $this->hasMany(Document::class);
     }
+
+    /** @return HasMany<Expense, $this> */
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    /** @return HasMany<ExpenseCategory, $this> */
+    public function expenseCategories(): HasMany
+    {
+        return $this->hasMany(ExpenseCategory::class);
+    }
 }

@@ -96,6 +96,24 @@ export const antdTheme: ThemeConfig = {
             colorBorder: '#777775',
             colorText: '#1b1c1a',
             colorTextPlaceholder: '#777775',
+            controlHeight: 48,
+            controlHeightLG: 48,
+        },
+        InputNumber: {
+            controlHeight: 48,
+            controlHeightLG: 48,
+        },
+        DatePicker: {
+            controlHeight: 48,
+            controlHeightLG: 48,
+        },
+        Select: {
+            controlHeight: 48,
+            controlHeightLG: 48,
+            optionHeight: 32,
+            optionPadding: '5px 12px',
+            optionSelectedBg: '#4a5d4e',
+            optionSelectedColor: '#ffffff',
         },
         Layout: {
             bodyBg: '#fbf9f6',
