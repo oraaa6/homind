@@ -17,6 +17,7 @@ export type CarEntry = {
 
 export type Car = {
     id: string;
+    householdId: number | null;
     name: string;
     brand: string;
     model: string;

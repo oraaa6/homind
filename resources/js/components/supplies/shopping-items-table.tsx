@@ -4,8 +4,9 @@ import { Checkbox, Form, InputNumber, Popconfirm, Tag } from 'antd';
 import Button from '@/components/Button';
 import Filters from '@/components/filters';
 import ItemsTable from '@/components/items-table';
-import { listSortOptions } from '@/hooks/use-list-controls';
 import type useListControls from '@/hooks/use-list-controls';
+import { listSortOptions } from '@/hooks/use-list-controls';
+import { formatNumber } from '@/lib/utils';
 import { getPurchasedQuantity } from '@/pages/supplies/purchases';
 import type { PurchaseFormData, ShoppingItem } from '@/pages/supplies/types';
 
@@ -95,14 +96,12 @@ export default function ShoppingItemsTable({
                             </div>
                         </Form.Item>
                         <span className="text-xs font-normal whitespace-nowrap text-(--button-text)">
-                            Planowano: {item.quantity.toLocaleString('pl-PL')}{' '}
-                            {item.unit}
+                            Planowano: {formatNumber(item.quantity)} {item.unit}
                         </span>
                     </>
                 ) : (
                     <span className="text-sm whitespace-nowrap">
-                        Do kupienia: {item.quantity.toLocaleString('pl-PL')}{' '}
-                        {item.unit}
+                        Do kupienia: {formatNumber(item.quantity)} {item.unit}
                     </span>
                 )}
             </div>

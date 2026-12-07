@@ -19,7 +19,9 @@ class CarController extends Controller
 
     public function index(Request $request): Response
     {
+        $householdId = $request->user()->households()->orderBy('households.name')->first()?->id;
         $cars = Car::query()->where('user_id', $request->user()->id)
+            ->where('household_id', $householdId)
             ->with(['deadlines', 'historyEntries'])->latest()->get()
             ->map(fn (Car $car) => $this->present($car));
 
@@ -30,6 +32,7 @@ class CarController extends Controller
     {
         return Inertia::render('cars/add', [
             'car' => null,
+            'householdId' => $request->user()->households()->orderBy('households.name')->first()?->id,
             'documents' => $this->assignments->options($request),
         ]);
     }
@@ -38,8 +41,12 @@ class CarController extends Controller
     {
         $data = $request->validated();
         $car = DB::transaction(function () use ($request, $data): Car {
-            $car = $request->user()->cars()->create($this->attributes($data, null));
-            $this->assignments->sync($request, 'car', $car->id, array_values(array_map('intval', $data['documentIds'] ?? [])));
+            $householdId = $request->user()->households()->orderBy('households.name')->firstOrFail()->id;
+            $car = $request->user()->cars()->create([
+                ...$this->attributes($data, null),
+                'household_id' => $householdId,
+            ]);
+            $this->assignments->sync($request, 'car', $car->id, array_values(array_map('intval', $data['documentIds'] ?? [])), $car->household_id);
 
             return $car;
         });
@@ -64,6 +71,7 @@ class CarController extends Controller
 
         return Inertia::render('cars/add', [
             'car' => $this->present($car->load(['deadlines', 'historyEntries'])),
+            'householdId' => $car->household_id,
             'documents' => $this->assignments->options($request),
         ]);
     }
@@ -74,7 +82,7 @@ class CarController extends Controller
         $data = $request->validated();
         DB::transaction(function () use ($request, $car, $data): void {
             $car->update($this->attributes($data, $car));
-            $this->assignments->sync($request, 'car', $car->id, array_values(array_map('intval', $data['documentIds'] ?? [])));
+            $this->assignments->sync($request, 'car', $car->id, array_values(array_map('intval', $data['documentIds'] ?? [])), $car->household_id);
         });
 
         return to_route('cars.show', $car);
@@ -242,6 +250,7 @@ class CarController extends Controller
     {
         return [
             'id' => (string) $car->id,
+            'householdId' => $car->household_id,
             'name' => $car->name,
             'brand' => $car->brand ?? '',
             'model' => $car->model ?? '',

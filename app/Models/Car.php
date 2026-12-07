@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $user_id
+ * @property int|null $household_id
  * @property string $name
  * @property string|null $brand
  * @property string|null $model
@@ -24,13 +25,19 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, CarDeadline> $deadlines
  * @property-read Collection<int, CarHistoryEntry> $historyEntries
  */
-#[Fillable(['name', 'brand', 'model', 'year', 'registration', 'vin', 'mileage', 'mileage_updated_at'])]
+#[Fillable(['household_id', 'name', 'brand', 'model', 'year', 'registration', 'vin', 'mileage', 'mileage_updated_at'])]
 class Car extends Model
 {
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<Household, $this> */
+    public function household(): BelongsTo
+    {
+        return $this->belongsTo(Household::class);
     }
 
     /** @return HasMany<CarDeadline, $this> */

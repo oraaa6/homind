@@ -1,11 +1,9 @@
 import dayjs from 'dayjs';
+import { formatNumber } from '@/lib/utils';
 import type { Car, CarDeadline, CarDeadlineNotice } from './types';
 
-export const formatDate = (date: string): string =>
-    date ? dayjs(date).format('DD.MM.YYYY') : 'Nie podano';
-
 export const formatMileage = (mileage: number | null): string =>
-    mileage === null ? 'Nie podano' : `${mileage.toLocaleString('pl-PL')} km`;
+    mileage === null ? 'Nie podano' : `${formatNumber(mileage)} km`;
 
 export const getNextDeadline = (car: Car): CarDeadline | undefined =>
     [...car.deadlines].sort((a, b) => {

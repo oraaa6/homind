@@ -14,6 +14,7 @@ import {
     routineScheduleTypeOptions,
     routineWeekdayOptions,
 } from '@/constants/routine-schedule';
+import { formatDate } from '@/lib/utils';
 import type { Household } from '@/types/household';
 import type {
     Routine,
@@ -231,7 +232,7 @@ export function getRoutineScheduleLabel(schedule: RoutineSchedule) {
 }
 
 export const formatRoutineDate = (value: string | null | undefined) =>
-    value ? dayjs(value).format('DD.MM.YYYY') : 'Jeszcze nie wykonano';
+    formatDate(value, 'Jeszcze nie wykonano');
 
 export function getLastRoutineCompletion(routine: Routine) {
     return routine.history

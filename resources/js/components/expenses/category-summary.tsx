@@ -4,8 +4,9 @@ import plPL from 'antd/es/date-picker/locale/pl_PL';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import SectionCard from '@/components/section-card';
-import { formatAmount, formatDate, today } from '@/pages/expenses/data';
+import { formatDate } from '@/lib/utils';
 import type { Expense } from '@/pages/expenses/data';
+import { formatAmount, today } from '@/pages/expenses/data';
 
 type Props = {
     expenses: Expense[];

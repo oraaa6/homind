@@ -34,7 +34,7 @@ class DocumentAssignments
         $cars = Car::query()->where('user_id', $request->user()->id)->orderBy('name')->get()
             ->map(fn (Car $car) => [
                 'kind' => 'car', 'id' => (string) $car->id, 'name' => $car->name,
-                'householdId' => null, 'device' => false,
+                'householdId' => $car->household_id, 'device' => false,
             ]);
         $things = Thing::query()->whereHas('place', fn ($query) => $query->whereIn(
             'household_id', $request->user()->households()->select('households.id'),
@@ -53,7 +53,7 @@ class DocumentAssignments
     {
         $cars = $document->cars->map(fn (Car $car) => [
             'kind' => 'car', 'id' => (string) $car->id, 'name' => $car->name,
-            'householdId' => null, 'device' => false,
+            'householdId' => $car->household_id, 'device' => false,
         ]);
         $things = $document->things->map(fn (Thing $thing) => [
             'kind' => 'thing', 'id' => (string) $thing->id, 'name' => $thing->name,
@@ -81,8 +81,11 @@ class DocumentAssignments
         }
         $cars = array_values(array_unique($cars));
         $things = array_values(array_unique($things));
-        $ownedCarIds = Car::query()->where('user_id', $request->user()->id)->whereKey($cars)->pluck('id')->all();
-        $currentCarIds = $document?->cars->pluck('id')->all() ?? [];
+        $ownedCarIds = Car::query()->where('user_id', $request->user()->id)
+            ->where('household_id', $householdId)->whereKey($cars)->pluck('id')->all();
+        $currentCarIds = $document?->household_id === $householdId
+            ? $document->cars->whereNull('household_id')->pluck('id')->all()
+            : [];
         if (count(array_diff($cars, $ownedCarIds, $currentCarIds)) > 0) {
             throw ValidationException::withMessages(['targets' => 'Wybierz dostępne samochody.']);
         }

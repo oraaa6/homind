@@ -4,7 +4,6 @@ import {
     DownOutlined,
 } from '@ant-design/icons';
 import { DatePicker, Dropdown, Form } from 'antd';
-import plPL from 'antd/es/date-picker/locale/pl_PL';
 import dayjs from 'dayjs';
 import Button from '@/components/Button';
 import { paymentMethods, today } from '@/pages/expenses/data';
@@ -72,7 +71,6 @@ export default function ExpenseFilterControls({
                     aria-label="Wydatki od daty"
                     size="large"
                     className="w-full!"
-                    locale={plPL}
                     format="DD.MM.YYYY"
                     placeholder="Wybierz"
                     value={dateFrom ? dayjs(dateFrom) : null}
@@ -91,7 +89,6 @@ export default function ExpenseFilterControls({
                     aria-label="Wydatki do daty"
                     size="large"
                     className="w-full!"
-                    locale={plPL}
                     format="DD.MM.YYYY"
                     placeholder="Wybierz"
                     value={dateTo ? dayjs(dateTo) : null}

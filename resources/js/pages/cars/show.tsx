@@ -11,6 +11,7 @@ import Heading from '@/components/heading';
 import InfoTile from '@/components/info-tile';
 import SectionCard from '@/components/section-card';
 import SurfaceBox from '@/components/surface-box';
+import { formatDate, formatNumber } from '@/lib/utils';
 import type { DocumentOption } from '@/pages/documents/types';
 import { cars } from '@/routes';
 import { destroy, edit } from '@/routes/cars';
@@ -39,7 +40,7 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 import type { Car } from './types';
 import { CarModal } from './types';
-import { formatDate, formatMileage } from './utils';
+import { formatMileage } from './utils';
 
 type OpenModal =
     | { type: CarModal.Mileage }
@@ -178,9 +179,7 @@ export default function CarShow({ car, documents }: Props) {
                 [
                     entry.sourceDeadlineId ? 'Z zaplanowanego terminu' : '',
                     entry.mileage !== null ? formatMileage(entry.mileage) : '',
-                    entry.cost !== null
-                        ? `${entry.cost.toLocaleString('pl-PL')} zł`
-                        : '',
+                    entry.cost !== null ? `${formatNumber(entry.cost)} zł` : '',
                     entry.notes,
                 ]
                     .filter(Boolean)
@@ -387,12 +386,16 @@ export default function CarShow({ car, documents }: Props) {
                     kind="car"
                     id={car.id}
                     documents={documents}
-                    editableTarget={{
-                        kind: 'car',
-                        id: car.id,
-                        name: car.name,
-                        householdId: null,
-                    }}
+                    editableTarget={
+                        car.householdId === null
+                            ? undefined
+                            : {
+                                  kind: 'car',
+                                  id: car.id,
+                                  name: car.name,
+                                  householdId: car.householdId,
+                              }
+                    }
                 />
                 <SectionCard
                     title="Historia samochodu"

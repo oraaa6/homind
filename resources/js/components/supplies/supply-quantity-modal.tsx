@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react';
 import { Form, InputNumber, Modal, message } from 'antd';
 import Button from '@/components/Button';
 import { useFormValidation } from '@/hooks/use-form-validation';
+import { formatNumber } from '@/lib/utils';
 import type { Supply } from '@/pages/supplies/types';
 import {
     getSupplyQuantityError,
@@ -105,8 +106,7 @@ export default function SupplyQuantityModal({ supply, onClose }: Props) {
                 className="mt-5"
             >
                 <p className="mb-5 text-sm text-(--button-text)">
-                    Obecnie: {supply.quantity.toLocaleString('pl-PL')}{' '}
-                    {supply.unit}
+                    Obecnie: {formatNumber(supply.quantity)} {supply.unit}
                 </p>
                 <Form.Item
                     label="Nowa ilość"

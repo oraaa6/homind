@@ -4,15 +4,11 @@ import { Alert, Tag } from 'antd';
 import Button from '@/components/Button';
 import Heading from '@/components/heading';
 import ItemsTable from '@/components/items-table';
+import { formatDate } from '@/lib/utils';
 import { cars } from '@/routes';
 import { add, edit, show } from '@/routes/cars';
 import type { Car } from './types';
-import {
-    formatDate,
-    formatMileage,
-    getCarDeadlineNotices,
-    getNextDeadline,
-} from './utils';
+import { formatMileage, getCarDeadlineNotices, getNextDeadline } from './utils';
 
 type Props = {
     cars: Car[];

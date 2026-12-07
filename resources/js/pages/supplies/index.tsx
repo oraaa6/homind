@@ -16,7 +16,7 @@ import {
 } from '@/constants/supply-categories';
 import useListControls, { SortValue } from '@/hooks/use-list-controls';
 import useSupplies from '@/hooks/use-supplies';
-import { getUrlSearchParam } from '@/lib/utils';
+import { formatNumber, getUrlSearchParam } from '@/lib/utils';
 import { supplies as suppliesRoute } from '@/routes';
 import { destroy as destroyShoppingItem } from '@/routes/shopping-items';
 import { store as storeMissingShoppingItems } from '@/routes/shopping-items/missing';
@@ -134,8 +134,7 @@ export default function Supplies() {
             value: (
                 <div className="flex items-center justify-end gap-2">
                     <span className="text-sm whitespace-nowrap">
-                        {product.quantity.toLocaleString('pl-PL')}{' '}
-                        {product.unit}
+                        {formatNumber(product.quantity)} {product.unit}
                     </span>
                     <Button
                         type="secondary"

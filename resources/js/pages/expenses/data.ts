@@ -1,3 +1,5 @@
+import { formatCurrency } from '@/lib/utils';
+
 export type Expense = {
     id: number;
     householdId: number;
@@ -22,14 +24,7 @@ export type ExpenseFormData = {
 
 export const paymentMethods = ['Karta', 'Gotówka', 'Przelew', 'Inne'];
 
-export const formatAmount = (amount: number) =>
-    new Intl.NumberFormat('pl-PL', {
-        style: 'currency',
-        currency: 'PLN',
-    }).format(amount);
-
-export const formatDate = (date: string) =>
-    new Intl.DateTimeFormat('pl-PL').format(new Date(`${date}T12:00:00`));
+export const formatAmount = formatCurrency;
 
 export const today = () => {
     const date = new Date();

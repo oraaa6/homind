@@ -1,6 +1,7 @@
 import type { FormDataErrors } from '@inertiajs/core';
 import dayjs from 'dayjs';
 import { SupplyCategory } from '@/constants/supply-categories';
+import { formatDate, formatNumber } from '@/lib/utils';
 import type { Household } from '@/types/household';
 import { groupPurchaseHistory, hasSameSupplyNameAndUnit } from './purchases';
 import type {
@@ -176,11 +177,11 @@ export function validateShoppingItem(
 export function exportShoppingList(items: ShoppingItem[]) {
     const text = [
         'Lista zakupów',
-        dayjs().format('DD.MM.YYYY'),
+        formatDate(dayjs().format('YYYY-MM-DD')),
         '',
         ...items.map(
             (item) =>
-                `${item.purchased ? '[x]' : '[ ]'} ${item.name.replace(/[\r\n]/g, ' ')} — ${item.quantity.toLocaleString('pl-PL')} ${item.unit}`,
+                `${item.purchased ? '[x]' : '[ ]'} ${item.name.replace(/[\r\n]/g, ' ')} — ${formatNumber(item.quantity)} ${item.unit}`,
         ),
     ].join('\n');
     downloadTextFile(text, `lista-zakupow-${dayjs().format('YYYY-MM-DD')}.txt`);
@@ -189,7 +190,7 @@ export function exportShoppingList(items: ShoppingItem[]) {
 export function exportPurchaseHistory(records: PurchaseRecord[]) {
     const text = [
         'Historia zakupów',
-        dayjs().format('DD.MM.YYYY'),
+        formatDate(dayjs().format('YYYY-MM-DD')),
         '',
         ...groupPurchaseHistory(records)
             .sort(
@@ -198,7 +199,7 @@ export function exportPurchaseHistory(records: PurchaseRecord[]) {
                     b.createdAt.localeCompare(a.createdAt),
             )
             .flatMap((group) => [
-                `${group.name.replace(/[\r\n]/g, ' ')}${group.cancelledAt ? ' — ZAKUP COFNIĘTY' : ''} — ${dayjs(group.purchasedAt).format('DD.MM.YYYY')}`,
+                `${group.name.replace(/[\r\n]/g, ' ')}${group.cancelledAt ? ' — ZAKUP COFNIĘTY' : ''} — ${formatDate(group.purchasedAt)}`,
                 `Zapisano: ${dayjs(group.createdAt).format('DD.MM.YYYY HH:mm')}${group.confirmedBy ? `, zatwierdził(a): ${group.confirmedBy.name.replace(/[\r\n]/g, ' ')}` : ''}`,
                 ...(group.cancelledAt
                     ? [
@@ -207,7 +208,7 @@ export function exportPurchaseHistory(records: PurchaseRecord[]) {
                     : []),
                 ...group.items.map(
                     (item) =>
-                        `${item.name.replace(/[\r\n]/g, ' ')} — ${item.quantity.toLocaleString('pl-PL')} ${item.unit}`,
+                        `${item.name.replace(/[\r\n]/g, ' ')} — ${formatNumber(item.quantity)} ${item.unit}`,
                 ),
                 '',
             ]),

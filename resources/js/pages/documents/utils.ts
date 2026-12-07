@@ -1,4 +1,3 @@
-import dayjs from 'dayjs';
 import { DocumentCategory } from './types';
 
 export const documentCategoryOptions = [
@@ -16,8 +15,7 @@ export const getDocumentCategoryLabel = (category: DocumentCategory) =>
     documentCategoryOptions.find((option) => option.value === category)
         ?.label ?? 'Inne';
 
-export const formatDocumentDate = (date: string) =>
-    dayjs(date).format('DD.MM.YYYY');
+export { formatDate as formatDocumentDate } from '@/lib/utils';
 
 export function validateDocumentFiles(
     files: File[],

@@ -4,11 +4,12 @@ import {
     EditOutlined,
     MoreOutlined,
 } from '@ant-design/icons';
-import { Dropdown, Grid, Table } from 'antd';
 import type { TableProps } from 'antd';
+import { Dropdown, Grid, Table } from 'antd';
 import Button from '@/components/Button';
+import { formatDate } from '@/lib/utils';
 import type { Expense } from '@/pages/expenses/data';
-import { formatAmount, formatDate } from '@/pages/expenses/data';
+import { formatAmount } from '@/pages/expenses/data';
 
 type Props = {
     items: Expense[];

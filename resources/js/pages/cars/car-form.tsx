@@ -46,6 +46,7 @@ function validateCar(data: CarFormValues): FormDataErrors<CarFormValues> {
 
 type Props = {
     car?: Car;
+    householdId: number | null;
     documents: DocumentOption[];
     initialDocumentIds: number[];
     onCancel: () => void;
@@ -53,6 +54,7 @@ type Props = {
 
 export default function CarForm({
     car,
+    householdId,
     documents,
     initialDocumentIds,
     onCancel,
@@ -297,7 +299,9 @@ export default function CarForm({
                 >
                     <DocumentMultiSelect
                         id="car-documents"
-                        documents={documents}
+                        documents={documents.filter(
+                            (document) => document.householdId === householdId,
+                        )}
                         value={form.data.documentIds}
                         onChange={(ids) => form.setData('documentIds', ids)}
                     />

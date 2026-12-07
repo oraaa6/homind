@@ -6,7 +6,6 @@ import {
 } from '@ant-design/icons';
 import { Head, router } from '@inertiajs/react';
 import { Dropdown, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import Button from '@/components/Button';
 import Heading from '@/components/heading';
@@ -17,6 +16,7 @@ import ShoppingHistory from '@/components/supplies/shopping-history';
 import SupplyDeleteModal from '@/components/supplies/supply-delete-modal';
 import { getSupplyCategoryLabel } from '@/constants/supply-categories';
 import useSupplies from '@/hooks/use-supplies';
+import { formatDate, formatNumber } from '@/lib/utils';
 import { supplies } from '@/routes';
 import { edit } from '@/routes/supplies';
 import { isShoppingItemForSupply } from './purchases';
@@ -61,16 +61,16 @@ export default function ShowSupply({ product }: { product: Supply }) {
         },
         {
             label: 'Aktualna ilość',
-            value: `${product.quantity.toLocaleString('pl-PL')} ${product.unit}`,
+            value: `${formatNumber(product.quantity)} ${product.unit}`,
         },
         {
             label: 'Minimalny zapas',
-            value: `${product.minimumQuantity.toLocaleString('pl-PL')} ${product.unit}`,
+            value: `${formatNumber(product.minimumQuantity)} ${product.unit}`,
         },
         {
             label: 'Na liście zakupów',
             value: shoppingQuantity
-                ? `${shoppingQuantity.toLocaleString('pl-PL')} ${product.unit}`
+                ? `${formatNumber(shoppingQuantity)} ${product.unit}`
                 : null,
         },
         { label: 'Kategoria', value: getSupplyCategoryLabel(product.category) },
@@ -80,13 +80,11 @@ export default function ShowSupply({ product }: { product: Supply }) {
         },
         {
             label: 'Data dodania',
-            value: dayjs(product.createdAt).format('DD.MM.YYYY'),
+            value: formatDate(product.createdAt),
         },
         {
             label: 'Ostatnio kupiono',
-            value: lastPurchase
-                ? dayjs(lastPurchase).format('DD.MM.YYYY')
-                : null,
+            value: lastPurchase ? formatDate(lastPurchase) : null,
         },
     ].filter((detail) => detail.value !== null);
 

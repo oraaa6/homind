@@ -7,7 +7,6 @@ import {
     InputNumber,
     Select,
 } from 'antd';
-import plPL from 'antd/es/date-picker/locale/pl_PL';
 import dayjs from 'dayjs';
 import { paymentMethods } from '@/pages/expenses/data';
 import type { ExpenseFormData } from '@/pages/expenses/data';
@@ -67,7 +66,6 @@ export default function ExpenseFormFields({ form, categories }: Props) {
                 <DatePicker
                     size="large"
                     className="w-full!"
-                    locale={plPL}
                     format="DD.MM.YYYY"
                     value={form.data.date ? dayjs(form.data.date) : null}
                     disabledDate={(date) => date.isAfter(dayjs(), 'day')}

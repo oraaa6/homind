@@ -9,6 +9,7 @@ use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\RoutineController;
+use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\SupplyController;
 use App\Http\Controllers\ThingController;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('statistics', [StatisticsController::class, 'index'])->name('statistics');
 
     Route::post('households', [HouseholdController::class, 'store'])->name('households.store');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');

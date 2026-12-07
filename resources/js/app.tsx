@@ -1,11 +1,12 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { ConfigProvider } from 'antd';
-import 'dayjs/locale/pl';
+import plPL from 'antd/locale/pl_PL';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { antdInputSearchConfig, antdTheme } from '@/lib/antd-theme';
+import 'dayjs/locale/pl';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -27,6 +28,7 @@ createInertiaApp({
     withApp(app) {
         return (
             <ConfigProvider
+                locale={plPL}
                 theme={antdTheme}
                 inputSearch={antdInputSearchConfig}
             >

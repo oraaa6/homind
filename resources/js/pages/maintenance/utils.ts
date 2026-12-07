@@ -1,5 +1,6 @@
-import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
+import { formatCurrency } from '@/lib/utils';
 import type {
     MaintenanceFormValues,
     MaintenanceRequestData,
@@ -105,7 +106,9 @@ export function getMaintenanceStatistics(
                 counts.plannedThisYear += 1;
             }
 
-            if (getMaintenanceStatus(service, now) === MaintenanceStatus.Urgent) {
+            if (
+                getMaintenanceStatus(service, now) === MaintenanceStatus.Urgent
+            ) {
                 counts.urgent += 1;
             }
 
@@ -193,12 +196,7 @@ export const formatMaintenanceDate = (
     }).format(new Date(value));
 };
 
-export const formatMaintenanceCost = (value: number) =>
-    new Intl.NumberFormat('pl-PL', {
-        style: 'currency',
-        currency: 'PLN',
-        maximumFractionDigits: 2,
-    }).format(value);
+export const formatMaintenanceCost = formatCurrency;
 
 export function getMaintenanceServiceDetails(
     service: MaintenanceService,

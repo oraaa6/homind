@@ -8,10 +8,11 @@ import type { Car } from './types';
 
 type Props = {
     car: Car | null;
+    householdId: number | null;
     documents: DocumentOption[];
 };
 
-export default function AddCar({ car, documents }: Props) {
+export default function AddCar({ car, householdId, documents }: Props) {
     const returnUrl = car ? show(Number(car.id)).url : cars().url;
 
     return (
@@ -27,6 +28,7 @@ export default function AddCar({ car, documents }: Props) {
             <CarForm
                 key={car?.id ?? 'new'}
                 car={car ?? undefined}
+                householdId={householdId}
                 documents={documents}
                 initialDocumentIds={documents
                     .filter((document) =>

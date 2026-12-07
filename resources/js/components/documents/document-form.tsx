@@ -62,8 +62,14 @@ export default function DocumentForm({
     );
     const targetOptions = targets.filter(
         (target) =>
-            target.householdId === null ||
-            target.householdId === form.data.householdId,
+            target.householdId === form.data.householdId ||
+            (target.kind === 'car' &&
+                target.householdId === null &&
+                document?.householdId === form.data.householdId &&
+                document?.targets.some(
+                    (linked) =>
+                        linked.kind === 'car' && linked.id === target.id,
+                )),
     );
 
     const fileError =

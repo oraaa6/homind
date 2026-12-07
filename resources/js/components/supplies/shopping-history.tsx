@@ -7,6 +7,7 @@ import Filters from '@/components/filters';
 import SectionCard from '@/components/section-card';
 import PurchaseUndoModal from '@/components/supplies/purchase-undo-modal';
 import useListControls, { listSortOptions } from '@/hooks/use-list-controls';
+import { formatNumber } from '@/lib/utils';
 import {
     getLastPurchaseGroup,
     groupPurchaseHistory,
@@ -51,7 +52,7 @@ export default function ShoppingHistory({
                 group.items
                     .map(
                         (item) =>
-                            `${item.name} — ${item.quantity.toLocaleString('pl-PL')} ${item.unit}`,
+                            `${item.name} — ${formatNumber(item.quantity)} ${item.unit}`,
                     )
                     .join('\n'),
                 `Zapisano: ${dayjs(group.createdAt).format('DD.MM.YYYY HH:mm')}`,

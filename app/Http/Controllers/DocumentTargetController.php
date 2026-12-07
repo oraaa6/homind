@@ -8,6 +8,7 @@ use App\Services\DocumentAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class DocumentTargetController extends Controller
 {
@@ -19,8 +20,11 @@ class DocumentTargetController extends Controller
         ]);
 
         if ($kind === 'car') {
-            Car::query()->where('user_id', $request->user()->id)->findOrFail($target);
-            $householdId = null;
+            $car = Car::query()->where('user_id', $request->user()->id)->findOrFail($target);
+            $householdId = $car->household_id;
+            if ($householdId === null) {
+                throw ValidationException::withMessages(['documentIds' => 'Najpierw przypisz samochód do domu.']);
+            }
         } elseif ($kind === 'thing') {
             $thing = Thing::query()->whereHas('place', fn ($query) => $query->whereIn(
                 'household_id', $request->user()->households()->select('households.id'),

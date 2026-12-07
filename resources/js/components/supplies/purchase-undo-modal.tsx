@@ -1,10 +1,10 @@
 import { CalendarOutlined, UndoOutlined } from '@ant-design/icons';
 import { router } from '@inertiajs/react';
 import { Alert, Modal } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import Button from '@/components/Button';
 import SurfaceBox from '@/components/surface-box';
+import { formatDate, formatNumber } from '@/lib/utils';
 import type { PurchaseHistoryGroup } from '@/pages/supplies/types';
 import { undo as undoPurchase } from '@/routes/purchases';
 
@@ -90,14 +90,13 @@ export default function PurchaseUndoModal({
                 <CalendarOutlined className="text-primary" aria-hidden="true" />
                 <span>Data zakupów:</span>
                 <strong className="text-foreground">
-                    {dayjs(group.purchasedAt).format('DD.MM.YYYY')}
+                    {formatDate(group.purchasedAt)}
                 </strong>
             </SurfaceBox>
             <ul className="mb-5 space-y-1 text-sm text-(--button-text)">
                 {group.items.map((item) => (
                     <li key={item.id}>
-                        {item.name} — {item.quantity.toLocaleString('pl-PL')}{' '}
-                        {item.unit}
+                        {item.name} — {formatNumber(item.quantity)} {item.unit}
                     </li>
                 ))}
             </ul>

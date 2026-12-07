@@ -1,0 +1,34 @@
+.periodSelect {
+    height: 36px;
+}
+
+.periodSelect :global(.ant-select-selector) {
+    height: 36px !important;
+    border-color: var(--neutral) !important;
+    background: var(--tertiary) !important;
+}
+
+.periodPicker {
+    height: 36px !important;
+}
+
+.periodDropdown
+    :global(
+        .ant-select-item-option-selected:not(.ant-select-item-option-disabled)
+    ) {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+}
+
+.periodDropdown
+    :global(.ant-select-item-option-selected .ant-select-item-option-state) {
+    color: var(--white) !important;
+}
+
+.periodCalendar
+    :global(
+        .ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner
+    ) {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+}
