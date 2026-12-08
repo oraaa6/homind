@@ -26,8 +26,13 @@ export type DocumentAttachment = {
     downloadUrl: string;
 };
 
+export enum DocumentTargetType {
+    Car = 'car',
+    Thing = 'thing'
+}
+
 export type DocumentTarget = {
-    kind: 'car' | 'thing';
+    kind: DocumentTargetType;
     id: string;
     name: string;
     householdId: number | null;

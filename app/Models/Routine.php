@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Enums\RoutineCategory;
 use App\Enums\RoutineIntervalUnit;
 use App\Enums\RoutineScheduleType;
-use App\Enums\RoutineState;
+use App\Enums\ActivityType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $created_by
  * @property string $name
  * @property RoutineCategory $category
- * @property RoutineState $state
+ * @property ActivityType $state
  * @property RoutineScheduleType $schedule_type
  * @property int $interval_count
  * @property RoutineIntervalUnit $interval_unit
@@ -66,7 +66,7 @@ class Routine extends Model
             'household_id' => 'integer',
             'created_by' => 'integer',
             'category' => RoutineCategory::class,
-            'state' => RoutineState::class,
+            'state' => ActivityType::class,
             'schedule_type' => RoutineScheduleType::class,
             'interval_unit' => RoutineIntervalUnit::class,
             'weekdays' => 'array',

@@ -15,6 +15,8 @@ import {
 } from '@/pages/maintenance/utils';
 import { add as addMaintenance } from '@/routes/maintenance';
 import { destroy as destroyMaintenance } from '@/routes/maintenance/services';
+import type { ActivityEntry } from '@/types/activity';
+import { ActivityType } from '@/types/activity';
 
 export default function MaintenanceServiceCard({
     service,
@@ -28,7 +30,7 @@ export default function MaintenanceServiceCard({
         query: { service_id: service.id },
     }).url;
     const details = getMaintenanceServiceDetails(service);
-    const historyEntries = service.history.map((visit) => ({
+    const historyEntries: ActivityEntry[] = service.history.map((visit) => ({
         id: visit.id,
         title: 'Serwis wykonany',
         description: [
@@ -43,7 +45,7 @@ export default function MaintenanceServiceCard({
             .join('\n'),
         date: visit.completedAt,
         author: visit.performedBy,
-        type: 'completed' as const,
+        type: ActivityType.Completed,
     }));
 
     return (

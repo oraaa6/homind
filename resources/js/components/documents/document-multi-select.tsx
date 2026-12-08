@@ -20,8 +20,7 @@ export default function DocumentMultiSelect({
             size="large"
             maxTagCount="responsive"
             className="car-field w-full!"
-            showSearch
-            optionFilterProp="label"
+            showSearch={{optionFilterProp: "label"}}
             placeholder="Wybierz dokumenty"
             value={value}
             onChange={onChange}

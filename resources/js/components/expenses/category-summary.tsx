@@ -1,12 +1,12 @@
 import { DownOutlined } from '@ant-design/icons';
-import { ConfigProvider, DatePicker, Progress } from 'antd';
+import { DatePicker, Progress } from 'antd';
 import plPL from 'antd/es/date-picker/locale/pl_PL';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import SectionCard from '@/components/section-card';
 import { formatDate } from '@/lib/utils';
-import type { Expense } from '@/pages/expenses/data';
 import { formatAmount, today } from '@/pages/expenses/data';
+import type { Expense } from '@/pages/expenses/data';
 
 type Props = {
     expenses: Expense[];
@@ -66,40 +66,29 @@ export default function ExpenseCategorySummary({ expenses }: Props) {
             title="Wydatki według kategorii"
             description="Wybrany miesiąc i zmiana względem poprzedniego miesiąca."
             extra={
-                <ConfigProvider
-                    theme={{
-                        components: {
-                            DatePicker: {
-                                controlHeight: 40,
-                                controlHeightLG: 40,
-                            },
-                        },
+                <DatePicker
+                    aria-label="Miesiąc podsumowania wydatków"
+                    picker="month"
+                    size="large"
+                    className="h-10! w-44!"
+                    locale={{
+                        ...plPL,
+                        lang: { ...plPL.lang, monthFormat: 'MMM' },
                     }}
-                >
-                    <DatePicker
-                        aria-label="Miesiąc podsumowania wydatków"
-                        picker="month"
-                        size="large"
-                        className="w-44!"
-                        locale={{
-                            ...plPL,
-                            lang: { ...plPL.lang, monthFormat: 'MMM' },
-                        }}
-                        format="MM.YYYY"
-                        placeholder="Wybierz miesiąc"
-                        allowClear={false}
-                        value={dayjs(`${month}-01`)}
-                        disabledDate={(date) =>
-                            date.isAfter(dayjs(today()), 'month')
+                    format="MM.YYYY"
+                    placeholder="Wybierz miesiąc"
+                    allowClear={false}
+                    value={dayjs(`${month}-01`)}
+                    disabledDate={(date) =>
+                        date.isAfter(dayjs(today()), 'month')
+                    }
+                    onChange={(date) => {
+                        if (date) {
+                            setMonth(date.format('YYYY-MM'));
+                            setExpandedCategory(null);
                         }
-                        onChange={(date) => {
-                            if (date) {
-                                setMonth(date.format('YYYY-MM'));
-                                setExpandedCategory(null);
-                            }
-                        }}
-                    />
-                </ConfigProvider>
+                    }}
+                />
             }
         >
             {categories.length ? (
@@ -159,6 +148,7 @@ export default function ExpenseCategorySummary({ expenses }: Props) {
                                             />
                                         </span>
                                     </button>
+
                                     <Progress
                                         percent={
                                             total ? (amount / total) * 100 : 0
@@ -167,6 +157,7 @@ export default function ExpenseCategorySummary({ expenses }: Props) {
                                         strokeColor="var(--primary)"
                                         className="mb-0!"
                                     />
+                                    
                                     {isExpanded && (
                                         <ul className="mt-3 divide-y divide-neutral/20 border-t border-neutral/20 text-sm">
                                             {monthExpenses

@@ -1,18 +1,18 @@
-import { CheckOutlined } from '@ant-design/icons';
-import type { FormDataErrors } from '@inertiajs/core';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { Form } from 'antd';
 import Button from '@/components/Button';
 import Heading from '@/components/heading';
-import type { RoomOption } from '@/components/places-steps/basic-information';
 import BasicInformationStep from '@/components/places-steps/basic-information';
 import TypeStep from '@/components/places-steps/type';
 import SectionCard from '@/components/section-card';
 import { useFormValidation } from '@/hooks/use-form-validation';
 import { places } from '@/routes';
 import { add as addPlace, store as storePlace } from '@/routes/places';
+import type { Household } from '@/types/household';
 import { PlaceType } from '@/types/place';
-import type { PlaceFormData } from './types';
+import { CheckOutlined } from '@ant-design/icons';
+import type { FormDataErrors } from '@inertiajs/core';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { Form } from 'antd';
+import type { PlaceFormData, RoomOption } from './types';
 
 function validatePlace(data: PlaceFormData): FormDataErrors<PlaceFormData> {
     const errors: FormDataErrors<PlaceFormData> = {};
@@ -32,12 +32,11 @@ function validatePlace(data: PlaceFormData): FormDataErrors<PlaceFormData> {
     return errors;
 }
 
-type HouseholdOption = { id: number; name: string };
 export default function AddPlace({
     households,
     rooms,
 }: {
-    households: HouseholdOption[];
+    households: Household[];
     rooms: RoomOption[];
 }) {
     const form = useForm<PlaceFormData>({
@@ -61,7 +60,7 @@ export default function AddPlace({
                 title="Dodaj nową lokalizację lub pojemnik"
                 description="Zdefiniuj stałe miejsce składowania (strefa, regał, szafa) lub ruchomy pojemnik. Każdy obiekt może posiadać unikalny kod QR ułatwiający natychmiastowe odnajdywanie rzeczy skanerem."
                 backLink={{
-                    href: places().url
+                    href: places().url,
                 }}
                 className="mb-8 sm:mb-10"
             />

@@ -1,7 +1,8 @@
 import { DeleteOutlined } from '@ant-design/icons';
 import { router } from '@inertiajs/react';
-import { message, Modal } from 'antd';
+import { message } from 'antd';
 import { useState } from 'react';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import type { Expense } from '@/pages/expenses/data';
 import { formatAmount } from '@/pages/expenses/data';
@@ -38,19 +39,15 @@ export default function ExpenseDeleteModal({
     };
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={720}
-            title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        Usuń wydatek
-                    </h2>
-                    <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                        Wydatek: <strong>{expense.name}</strong>
-                    </p>
-                </div>
+            title="Usuń wydatek"
+            subtitle={
+                <>
+                    Wydatek: <strong>{expense.name}</strong>
+                </>
             }
             onCancel={onClose}
             closable={!processing}
@@ -83,6 +80,6 @@ export default function ExpenseDeleteModal({
                 Czy chcesz usunąć wydatek na kwotę{' '}
                 {formatAmount(expense.amount)}? Tej operacji nie można cofnąć.
             </p>
-        </Modal>
+        </AppModal>
     );
 }

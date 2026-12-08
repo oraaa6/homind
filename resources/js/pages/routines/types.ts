@@ -4,6 +4,8 @@ import type {
     RoutineScheduleType,
     RoutineWeekday,
 } from '@/constants/routine-schedule';
+import type { ActivityEventType, ActivityType } from '@/types/activity';
+import type { NamedEntity } from '@/types/common';
 
 export type RoutineSchedule = {
     scheduleType: RoutineScheduleType;
@@ -20,19 +22,16 @@ export enum RoutineStatus {
     Archived = 'Zarchiwizowana',
 }
 
-export enum RoutineState {
-    Active = 'active',
-    Paused = 'paused',
-    Archived = 'archived',
-}
+export type RoutineState =
+    ActivityType.Active | ActivityType.Paused | ActivityType.Archived;
 
-export type RoutineAction = 'completed' | 'skipped';
+export type RoutineTermAction = ActivityType.Completed | ActivityType.Skipped;
 
-export type RoutineActor = { id: number; name: string };
+export type RoutineActor = NamedEntity<number>;
 
 export type RoutineHistoryEntry = {
     id: string;
-    type: RoutineAction | 'paused' | 'resumed' | 'archived' | 'restored';
+    type: ActivityEventType;
     scheduledFor: string;
     actionAt: string;
     recordedAt: string;
@@ -46,7 +45,7 @@ export type RoutineHistoryEntry = {
 export type RoutineActionInput = Pick<
     RoutineHistoryEntry,
     'scheduledFor' | 'actionAt' | 'notes'
-> & { type: RoutineAction };
+> & { type: RoutineTermAction };
 
 export type RoutineActionFormData = Pick<
     RoutineActionInput,

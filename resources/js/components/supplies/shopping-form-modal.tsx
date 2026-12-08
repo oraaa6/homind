@@ -1,5 +1,4 @@
-import { useForm } from '@inertiajs/react';
-import { Alert, Form, Input, InputNumber, Modal, Select, message } from 'antd';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import { useFormValidation } from '@/hooks/use-form-validation';
 import type {
@@ -11,6 +10,8 @@ import { supplyUnits, validateShoppingItem } from '@/pages/supplies/utils';
 import { supplyFieldLimits } from '@/pages/supplies/validation';
 import { store, update } from '@/routes/shopping-items';
 import type { Household } from '@/types/household';
+import { useForm } from '@inertiajs/react';
+import { Alert, Form, Input, InputNumber, Select, message } from 'antd';
 
 export default function ShoppingFormModal({
     item,
@@ -48,27 +49,20 @@ export default function ShoppingFormModal({
     );
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={720}
             closable={!form.processing}
             mask={{ closable: !form.processing }}
             keyboard={!form.processing}
-            title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        {item
-                            ? 'Edytuj pozycję zakupów'
-                            : 'Dodaj do listy zakupów'}
-                    </h2>
-                    {(item || supply) && (
-                        <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                            Produkt:{' '}
-                            <strong>{item?.name ?? supply?.name}</strong>
-                        </p>
-                    )}
-                </div>
+            title={item ? 'Edytuj pozycję zakupów' : 'Dodaj do listy zakupów'}
+            subtitle={
+                (item || supply) && (
+                    <>
+                        Produkt: <strong>{item?.name ?? supply?.name}</strong>
+                    </>
+                )
             }
             onCancel={onClose}
             footer={
@@ -274,6 +268,6 @@ export default function ShoppingFormModal({
                     </Form.Item>
                 </div>
             </Form>
-        </Modal>
+        </AppModal>
     );
 }

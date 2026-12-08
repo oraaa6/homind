@@ -1,12 +1,13 @@
-import { CalendarOutlined, UndoOutlined } from '@ant-design/icons';
-import { router } from '@inertiajs/react';
-import { Alert, Modal } from 'antd';
-import { useState } from 'react';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import SurfaceBox from '@/components/surface-box';
 import { formatDate, formatNumber } from '@/lib/utils';
 import type { PurchaseHistoryGroup } from '@/pages/supplies/types';
 import { undo as undoPurchase } from '@/routes/purchases';
+import { CalendarOutlined, UndoOutlined } from '@ant-design/icons';
+import { router } from '@inertiajs/react';
+import { Alert } from 'antd';
+import { useState } from 'react';
 
 export default function PurchaseUndoModal({
     group,
@@ -42,7 +43,7 @@ export default function PurchaseUndoModal({
     };
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={720}
@@ -51,16 +52,8 @@ export default function PurchaseUndoModal({
             closable={!processing}
             mask={{ closable: !processing }}
             keyboard={!processing}
-            title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        Cofnij ostatni zakup
-                    </h2>
-                    <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                        {group.name}
-                    </p>
-                </div>
-            }
+            title="Cofnij ostatni zakup"
+            subtitle={group.name}
             footer={
                 <div className="flex flex-wrap justify-end gap-2">
                     <Button
@@ -107,6 +100,6 @@ export default function PurchaseUndoModal({
                 produktów nie zmienił się od zakupu. Następnie możesz poprawić
                 dane i ponownie zatwierdzić zakupy.
             </p>
-        </Modal>
+        </AppModal>
     );
 }

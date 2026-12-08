@@ -1,27 +1,21 @@
-import {
-    BellOutlined,
-    CloseOutlined,
-    MenuOutlined,
-    PlusOutlined,
-    QrcodeOutlined,
-} from '@ant-design/icons';
+import { CloseOutlined, MenuOutlined } from '@ant-design/icons';
 import { usePage } from '@inertiajs/react';
-import { Avatar, Badge, Drawer, Dropdown, Grid, Layout, Menu } from 'antd';
+import { Drawer, Grid, Layout, Menu } from 'antd';
 import clsx from 'clsx';
 import { useMemo, useState } from 'react';
 import Button from '@/components/Button';
 import RequiredHouseholdModal from '@/components/households/required-household-modal';
 import type { AppLayoutProps } from '@/types';
+import type { Household } from '@/types/household';
 import { useMenuItems } from '../../hooks/use-menu-items';
-import { getBottomNavItems, getDropdownItems, getNavItems } from './nav-items';
+import { getBottomNavItems, getNavItems } from './nav-items';
 import styles from './styles.module.css';
 
 const { Sider, Content } = Layout;
 
-
 export default function BaseLayout({ children }: AppLayoutProps) {
     const { households = [] } = usePage<{
-        households?: { id: number; name: string }[];
+        households?: Household[];
     }>().props;
     const screens = Grid.useBreakpoint();
     const isMobile = !screens.lg;
@@ -34,12 +28,7 @@ export default function BaseLayout({ children }: AppLayoutProps) {
     const nav = useMenuItems(navItems);
     const bottomNav = useMenuItems(bottomNavItems);
     const sidebarContents = (inDrawer: boolean) => (
-        <div
-            className={clsx(
-                'flex flex-col',
-                !inDrawer && 'min-h-svh',
-            )}
-        >
+        <div className={clsx('flex flex-col', !inDrawer && 'min-h-svh')}>
             {!inDrawer && (
                 <img
                     src="/icons/homind-logo.svg"

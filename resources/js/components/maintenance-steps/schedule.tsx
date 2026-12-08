@@ -6,34 +6,36 @@ import {
     maintenanceRecurrenceOptions,
 } from '@/pages/maintenance/utils';
 
+type Props = {
+    isScheduled: boolean;
+    onScheduledChange: (isScheduled: boolean) => void;
+    appointmentError?: string;
+    dueError?: string;
+    recurrenceError?: string;
+};
+
 export default function ScheduleStep({
     isScheduled,
     onScheduledChange,
     appointmentError,
     dueError,
     recurrenceError,
-}: {
-    isScheduled: boolean;
-    onScheduledChange: (isScheduled: boolean) => void;
-    appointmentError?: string;
-    dueError?: string;
-    recurrenceError?: string;
-}) {
+}: Props) {
+
+    const scheduleOptions = [
+        { value: false, label: 'Nie, jeszcze nie' },
+        { value: true, label: 'Tak, jest umówiony' },
+    ];
+
     return (
         <SectionCard
             number="02"
             title="Termin i cykliczność"
             className="xl:p-9"
         >
-            <Form.Item
-                label="Czy serwis jest już umówiony?"
-                className="mb-5!"
-            >
+            <Form.Item label="Czy serwis jest już umówiony?" className="mb-5!">
                 <div className="flex flex-wrap gap-2 sm:gap-3">
-                    {[
-                        { value: false, label: 'Nie, jeszcze nie' },
-                        { value: true, label: 'Tak, jest umówiony' },
-                    ].map((option) => (
+                    {scheduleOptions.map((option) => (
                         <Tag.CheckableTag
                             key={String(option.value)}
                             checked={isScheduled === option.value}
@@ -53,7 +55,9 @@ export default function ScheduleStep({
                             label="Termin i godzina umówionej wizyty"
                             name="appointment_at"
                             preserve={false}
-                            validateStatus={appointmentError ? 'error' : undefined}
+                            validateStatus={
+                                appointmentError ? 'error' : undefined
+                            }
                             help={appointmentError}
                             rules={[
                                 {

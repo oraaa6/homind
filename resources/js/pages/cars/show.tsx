@@ -1,18 +1,17 @@
 /* eslint-disable import/order */
 import ActivityList from '@/components/activity-list';
 import Button from '@/components/Button';
-import {
-    CarDeadlineModal,
-    CarHistoryModal,
-    CarMileageModal,
-} from '@/components/cars/car-modals';
+import { CarDeadlineModal } from '@/components/cars/car-deadline-modal';
+import { CarHistoryModal } from '@/components/cars/car-history-modal';
+import { CarMileageModal } from '@/components/cars/car-mileage-modal';
 import LinkedDocumentsSection from '@/components/documents/linked-documents-section';
 import Heading from '@/components/heading';
 import InfoTile from '@/components/info-tile';
 import SectionCard from '@/components/section-card';
 import SurfaceBox from '@/components/surface-box';
 import { formatDate, formatNumber } from '@/lib/utils';
-import type { DocumentOption } from '@/pages/documents/types';
+import { DocumentTargetType  } from '@/pages/documents/types';
+import type {DocumentOption} from '@/pages/documents/types';
 import { cars } from '@/routes';
 import { destroy, edit } from '@/routes/cars';
 import {
@@ -28,6 +27,7 @@ import {
 } from '@/routes/cars/history';
 import { update as updateMileage } from '@/routes/cars/mileage';
 import type { ActivityEntry } from '@/types/activity';
+import { ActivityType } from '@/types/activity';
 import {
     CheckOutlined,
     DeleteOutlined,
@@ -172,7 +172,7 @@ export default function CarShow({ car, documents }: Props) {
         .map((entry) => ({
             id: entry.id,
             title: entry.name,
-            type: 'completed',
+            type: ActivityType.Completed,
             date: entry.date,
             dateLabel: 'Wykonano',
             description:
@@ -383,14 +383,14 @@ export default function CarShow({ car, documents }: Props) {
                     )}
                 </SectionCard>
                 <LinkedDocumentsSection
-                    kind="car"
+                    kind={DocumentTargetType.Car}
                     id={car.id}
                     documents={documents}
                     editableTarget={
                         car.householdId === null
                             ? undefined
                             : {
-                                  kind: 'car',
+                                  kind: DocumentTargetType.Car,
                                   id: car.id,
                                   name: car.name,
                                   householdId: car.householdId,

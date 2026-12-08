@@ -15,23 +15,26 @@ import { Dropdown, message } from 'antd';
 import { useState } from 'react';
 import Button from '@/components/Button';
 import RoutineDeleteModal from '@/components/routines/routine-delete-modal';
-import type { Routine, RoutineAction } from '@/pages/routines/types';
-import { RoutineState } from '@/pages/routines/types';
+import type { Routine, RoutineTermAction } from '@/pages/routines/types';
 import { edit } from '@/routes/routines';
 import { update as updateState } from '@/routes/routines/state';
+import { ActivityType } from '@/types/activity';
 
 export default function RoutineActions({
     routine,
     onAction,
 }: {
     routine: Routine;
-    onAction: (type: RoutineAction | null) => void;
+    onAction: (type: RoutineTermAction | null) => void;
 }) {
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [processing, setProcessing] = useState(false);
-    const active = routine.state === RoutineState.Active;
-    const archived = routine.state === RoutineState.Archived;
-    const changeState = (state: RoutineState) => {
+    const active = routine.state === ActivityType.Active;
+    const archived = routine.state === ActivityType.Archived;
+    const changeState = (
+        state:
+            ActivityType.Active | ActivityType.Paused | ActivityType.Archived,
+    ) => {
         onAction(null);
 
         router.patch(
@@ -48,9 +51,9 @@ export default function RoutineActions({
                     ),
                 onSuccess: () =>
                     message.success(
-                        state === RoutineState.Paused
+                        state === ActivityType.Paused
                             ? 'Rutyna została wstrzymana.'
-                            : state === RoutineState.Archived
+                            : state === ActivityType.Archived
                               ? 'Rutyna trafiła do archiwum. Historia została zachowana.'
                               : 'Rutyna jest aktywna. Wyznaczono kolejny termin.',
                     ),
@@ -75,8 +78,8 @@ export default function RoutineActions({
             ),
             onClick: () =>
                 active
-                    ? onAction('completed')
-                    : changeState(RoutineState.Active),
+                    ? onAction(ActivityType.Completed)
+                    : changeState(ActivityType.Active),
         },
         {
             key: 'edit',
@@ -92,13 +95,13 @@ export default function RoutineActions({
                 key: 'skip',
                 label: 'Pomiń ten termin',
                 icon: <ForwardOutlined />,
-                onClick: () => onAction('skipped'),
+                onClick: () => onAction(ActivityType.Skipped),
             },
             {
                 key: 'pause',
                 label: 'Wstrzymaj',
                 icon: <PauseOutlined />,
-                onClick: () => changeState(RoutineState.Paused),
+                onClick: () => changeState(ActivityType.Paused),
             },
         );
     }
@@ -108,7 +111,7 @@ export default function RoutineActions({
             key: 'archive',
             label: 'Archiwizuj',
             icon: <InboxOutlined />,
-            onClick: () => changeState(RoutineState.Archived),
+            onClick: () => changeState(ActivityType.Archived),
         });
     }
 

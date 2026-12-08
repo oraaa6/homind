@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\RoutineAction;
-use App\Enums\RoutineState;
+use App\Enums\ActivityType;
 use App\Models\Car;
 use App\Models\Document;
 use App\Models\Expense;
@@ -31,8 +30,8 @@ class StatisticsController extends Controller
 
         $expenses = Expense::query()->where('household_id', $householdId)
             ->whereDate('date', '>=', $start)->with('category:id,name')->get();
-        $history = RoutineHistoryEntry::query()->whereHas('routine', fn ($query) => $query->where('household_id', $householdId))
-            ->whereNull('cancelled_at')->whereIn('type', [RoutineAction::Completed->value, RoutineAction::Skipped->value])
+        $history = RoutineHistoryEntry::query()->whereHas('routine', fn($query) => $query->where('household_id', $householdId))
+            ->whereNull('cancelled_at')->whereIn('type', [ActivityType::Completed->value, ActivityType::Skipped->value])
             ->whereDate('action_at', '>=', $start)->get();
 
         $routines = Routine::query()->where('household_id', $householdId)->get();
@@ -43,7 +42,7 @@ class StatisticsController extends Controller
         $cars = Car::query()->where('user_id', $request->user()->id)
             ->where('household_id', $householdId)->with('deadlines')->get();
         $supplies = Supply::query()->where('household_id', $householdId)->get();
-        $activeRoutines = $routines->where('state', RoutineState::Active);
+        $activeRoutines = $routines->where('state', ActivityType::Active);
 
         return Inertia::render('statistics/index', [
             'householdName' => $household?->name,
@@ -68,16 +67,16 @@ class StatisticsController extends Controller
     {
         return array_values(collect(range(0, 11))->map(function (int $offset) use ($start, $expenses, $history) {
             $key = $start->addMonths($offset)->format('Y-m');
-            $monthExpenses = $expenses->filter(fn ($expense) => $expense->date->format('Y-m') === $key);
-            $monthHistory = $history->filter(fn ($entry) => $entry->action_at->format('Y-m') === $key);
+            $monthExpenses = $expenses->filter(fn($expense) => $expense->date->format('Y-m') === $key);
+            $monthHistory = $history->filter(fn($entry) => $entry->action_at->format('Y-m') === $key);
 
             return [
                 'key' => $key,
-                'categories' => $monthExpenses->groupBy(fn ($expense) => $expense->category->name)
-                    ->map(fn ($items) => round($items->sum(fn ($expense) => (float) $expense->amount), 2))->all(),
-                'total' => round($monthExpenses->sum(fn ($expense) => (float) $expense->amount), 2),
-                'completed' => $monthHistory->where('type', RoutineAction::Completed)->count(),
-                'skipped' => $monthHistory->where('type', RoutineAction::Skipped)->count(),
+                'categories' => $monthExpenses->groupBy(fn($expense) => $expense->category->name)
+                    ->map(fn($items) => round($items->sum(fn($expense) => (float) $expense->amount), 2))->all(),
+                'total' => round($monthExpenses->sum(fn($expense) => (float) $expense->amount), 2),
+                'completed' => $monthHistory->where('type', ActivityType::Completed)->count(),
+                'skipped' => $monthHistory->where('type', ActivityType::Skipped)->count(),
             ];
         })->all());
     }
@@ -122,7 +121,7 @@ class StatisticsController extends Controller
     {
         return [
             'total' => $things->count(),
-            'categories' => $things->groupBy(fn ($thing) => $thing->category->name)->map->count()->all(),
+            'categories' => $things->groupBy(fn($thing) => $thing->category->name)->map->count()->all(),
         ];
     }
 
@@ -135,7 +134,7 @@ class StatisticsController extends Controller
     {
         return [
             'total' => $places->count(),
-            'items' => $places->map(fn ($place) => [
+            'items' => $places->map(fn($place) => [
                 'name' => $place->name,
                 'count' => $things->where('place_id', $place->id)->count(),
             ])->sortByDesc('count')->take(4)->values(),
@@ -167,12 +166,12 @@ class StatisticsController extends Controller
     private function maintenanceSummary(Collection $services, CarbonImmutable $today): array
     {
         return [
-            'urgent' => $services->filter(fn ($service) => $service->due_at && $service->due_at->lte($today->addDays(7)))->count(),
-            'upcoming' => $services->filter(fn ($service) => $service->due_at && $service->due_at->gt($today->addDays(7)) && $service->due_at->lte($today->addDays(30)))->count(),
+            'urgent' => $services->filter(fn($service) => $service->due_at && $service->due_at->lte($today->addDays(7)))->count(),
+            'upcoming' => $services->filter(fn($service) => $service->due_at && $service->due_at->gt($today->addDays(7)) && $service->due_at->lte($today->addDays(30)))->count(),
             'scheduled' => $services->whereNotNull('appointment_at')->count(),
-            'items' => $services->filter(fn ($service) => $service->due_at || $service->appointment_at)
-                ->sortBy(fn ($service) => $service->appointment_at ?? $service->due_at)->take(3)
-                ->map(fn ($service) => ['name' => $service->name, 'date' => ($service->appointment_at ?? $service->due_at)->toDateString()])->values(),
+            'items' => $services->filter(fn($service) => $service->due_at || $service->appointment_at)
+                ->sortBy(fn($service) => $service->appointment_at ?? $service->due_at)->take(3)
+                ->map(fn($service) => ['name' => $service->name, 'date' => ($service->appointment_at ?? $service->due_at)->toDateString()])->values(),
         ];
     }
 
@@ -184,9 +183,9 @@ class StatisticsController extends Controller
     {
         return [
             'total' => $supplies->count(),
-            'available' => $supplies->filter(fn ($supply) => (float) $supply->quantity > 0 && (float) $supply->quantity >= (float) $supply->minimum_quantity)->count(),
-            'low' => $supplies->filter(fn ($supply) => (float) $supply->quantity > 0 && (float) $supply->quantity < (float) $supply->minimum_quantity)->count(),
-            'empty' => $supplies->filter(fn ($supply) => (float) $supply->quantity === 0.0)->count(),
+            'available' => $supplies->filter(fn($supply) => (float) $supply->quantity > 0 && (float) $supply->quantity >= (float) $supply->minimum_quantity)->count(),
+            'low' => $supplies->filter(fn($supply) => (float) $supply->quantity > 0 && (float) $supply->quantity < (float) $supply->minimum_quantity)->count(),
+            'empty' => $supplies->filter(fn($supply) => (float) $supply->quantity === 0.0)->count(),
             'shopping' => ShoppingItem::query()->where('household_id', $householdId)->where('purchased', false)->count(),
         ];
     }
@@ -200,7 +199,7 @@ class StatisticsController extends Controller
         return [
             'total' => $documents->count(),
             'categories' => $documents->groupBy('category')->map->count()->all(),
-            'expiring' => $documents->filter(fn ($document) => $document->expires_at && $document->expires_at->betweenIncluded($today, $today->addDays(30)))->count(),
+            'expiring' => $documents->filter(fn($document) => $document->expires_at && $document->expires_at->betweenIncluded($today, $today->addDays(30)))->count(),
         ];
     }
 }

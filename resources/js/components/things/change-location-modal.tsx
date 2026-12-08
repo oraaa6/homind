@@ -1,6 +1,4 @@
-import { CheckOutlined, EnvironmentOutlined } from '@ant-design/icons';
-import { useForm } from '@inertiajs/react';
-import { Alert, Form, Modal, Select, message } from 'antd';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import SurfaceBox from '@/components/surface-box';
 import type {
@@ -9,6 +7,9 @@ import type {
     ThingPlaceOption,
 } from '@/pages/things/types';
 import { update as updateThingLocation } from '@/routes/things/location';
+import { CheckOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import { useForm } from '@inertiajs/react';
+import { Alert, Form, Select, message } from 'antd';
 
 export default function ChangeLocationModal({
     item,
@@ -33,22 +34,18 @@ export default function ChangeLocationModal({
         .join(' › ');
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={840}
             onCancel={onClose}
             closable={!form.processing}
             mask={{ closable: !form.processing }}
-            title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        Zmień lokalizację
-                    </h2>
-                    <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                        Przedmiot: <strong>{item.name}</strong> (#{item.id})
-                    </p>
-                </div>
+            title="Zmień lokalizację"
+            subtitle={
+                <>
+                    Przedmiot: <strong>{item.name}</strong> (#{item.id})
+                </>
             }
             footer={
                 <div className="flex flex-wrap justify-end gap-2">
@@ -130,6 +127,6 @@ export default function ChangeLocationModal({
                     </Form.Item>
                 )}
             </Form>
-        </Modal>
+        </AppModal>
     );
 }

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\RoutineAction;
+use App\Enums\ActivityType;
 use App\Services\RoutineSchedule;
 use Illuminate\Validation\Rule;
 
@@ -13,13 +13,13 @@ class StoreRoutineActionRequest extends RoutineMutationRequest
     {
         return [
             ...parent::rules(),
-            'type' => ['required', Rule::enum(RoutineAction::class)->only([RoutineAction::Completed, RoutineAction::Skipped])],
+            'type' => ['required', Rule::enum(ActivityType::class)->only([ActivityType::Completed, ActivityType::Skipped])],
             'scheduledFor' => ['required', 'date_format:Y-m-d'],
             'actionAt' => [
                 'exclude_unless:type,completed',
                 'required',
                 'date_format:Y-m-d',
-                'before_or_equal:'.app(RoutineSchedule::class)->today(),
+                'before_or_equal:' . app(RoutineSchedule::class)->today(),
             ],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];

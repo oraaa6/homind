@@ -1,10 +1,11 @@
 import { useForm } from '@inertiajs/react';
-import { DatePicker, Form, Input, InputNumber, message, Modal } from 'antd';
+import { DatePicker, Form, Input, InputNumber, message } from 'antd';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
-import { store as storeVisit } from '@/routes/maintenance/services/visits';
 import type { MaintenanceService } from '@/pages/maintenance/types';
+import { store as storeVisit } from '@/routes/maintenance/services/visits';
 
 type CompletionFormValues = {
     performed_at: Dayjs;
@@ -46,8 +47,9 @@ export default function MaintenanceCompletionModal({
     };
 
     return (
-        <Modal
-            title={`Potwierdź wykonanie${service ? `: ${service.name}` : ''}`}
+        <AppModal
+            title="Potwierdź wykonanie"
+            subtitle={service.name}
             open
             onCancel={onClose}
             footer={
@@ -103,7 +105,9 @@ export default function MaintenanceCompletionModal({
                     <DatePicker
                         size="large"
                         format="DD.MM.YYYY"
-                        disabledDate={(current) => current.isAfter(dayjs(), 'day')}
+                        disabledDate={(current) =>
+                            current.isAfter(dayjs(), 'day')
+                        }
                         className="w-full! bg-tertiary!"
                     />
                 </Form.Item>
@@ -137,6 +141,6 @@ export default function MaintenanceCompletionModal({
                     />
                 </Form.Item>
             </Form>
-        </Modal>
+        </AppModal>
     );
 }

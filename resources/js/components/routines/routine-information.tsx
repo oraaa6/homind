@@ -1,18 +1,18 @@
-import { usePage } from '@inertiajs/react';
 import InfoTile from '@/components/info-tile';
 import RoutineMissedTerms from '@/components/routines/routine-missed-terms';
 import RoutineStatusTag from '@/components/routines/routine-status-tag';
 import SectionCard from '@/components/section-card';
 import { routineCategoryLabels } from '@/constants/routine-categories';
 import type { Routine } from '@/pages/routines/types';
-import { RoutineState } from '@/pages/routines/types';
 import {
     formatRoutineDate,
     getLastRoutineCompletion,
     getRoutineMissedTermsCount,
     getRoutineScheduleLabel,
 } from '@/pages/routines/utils';
+import { ActivityType } from '@/types/activity';
 import type { Household } from '@/types/household';
+import { usePage } from '@inertiajs/react';
 
 export default function RoutineInformation({ routine }: { routine: Routine }) {
     const { households = [] } = usePage<{ households: Household[] }>().props;
@@ -35,14 +35,14 @@ export default function RoutineInformation({ routine }: { routine: Routine }) {
         {
             label: 'Kolejny termin',
             value:
-                routine.state === RoutineState.Active ? (
+                routine.state === ActivityType.Active ? (
                     <>
                         {formatRoutineDate(routine.nextDueAt)}
                         <RoutineMissedTerms
                             count={getRoutineMissedTermsCount(routine)}
                         />
                     </>
-                ) : routine.state === RoutineState.Paused ? (
+                ) : routine.state === ActivityType.Paused ? (
                     'Wyznaczymy po wznowieniu'
                 ) : (
                     'Wyznaczymy po przywróceniu'

@@ -1,11 +1,13 @@
 import { HomeOutlined } from '@ant-design/icons';
 import { useForm, usePage } from '@inertiajs/react';
-import { Form, Input, Modal } from 'antd';
+import { Form, Input } from 'antd';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import { store as storeHousehold } from '@/routes/households';
+import type { Household } from '@/types/household';
 
 type SharedProps = {
-    households?: { id: number; name: string }[];
+    households?: Household[];
 };
 
 export default function RequiredHouseholdModal() {
@@ -14,7 +16,7 @@ export default function RequiredHouseholdModal() {
     const isOpen = households.length === 0;
 
     return (
-        <Modal
+        <AppModal
             open={isOpen}
             centered
             width={560}
@@ -69,6 +71,6 @@ export default function RequiredHouseholdModal() {
                     </Button>
                 </Form>
             </div>
-        </Modal>
+        </AppModal>
     );
 }

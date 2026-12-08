@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\RoutineAction;
+use App\Enums\ActivityType;
 use App\Enums\RoutineScheduleType;
-use App\Enums\RoutineState;
 use App\Http\Requests\RoutineMutationRequest;
 use App\Http\Requests\StoreRoutineActionRequest;
 use App\Http\Requests\StoreRoutineRequest;
@@ -27,7 +26,9 @@ use InvalidArgumentException;
 
 class RoutineController extends Controller
 {
-    public function __construct(private readonly RoutineSchedule $schedule) {}
+    public function __construct(private readonly RoutineSchedule $schedule)
+    {
+    }
 
     public function index(Request $request): Response
     {
@@ -35,27 +36,31 @@ class RoutineController extends Controller
         $routines = Routine::query()
             ->select(['id', 'household_id', 'name', 'category', 'state', 'schedule_type', 'interval_count', 'interval_unit', 'weekdays', 'next_due_at', 'created_at'])
             ->whereIn('household_id', $request->user()->households()->select('households.id'))
-            ->withMax(['history as last_completed_at' => fn (Builder $query) => $query
-                ->where('type', RoutineAction::Completed->value)->whereNull('cancelled_at')], 'action_at')
+            ->withMax([
+                'history as last_completed_at' => fn(Builder $query) => $query
+                    ->where('type', ActivityType::Completed->value)->whereNull('cancelled_at')
+            ], 'action_at')
             ->orderBy('next_due_at')->orderBy('id')
             ->get();
 
         $resolvedDates = RoutineHistoryEntry::query()
             ->join('routines', 'routines.id', '=', 'routine_history_entries.routine_id')
             ->whereIn('routine_id', $routines->modelKeys())
-            ->where('routines.state', RoutineState::Active->value)
+            ->where('routines.state', ActivityType::Active->value)
             ->whereNotNull('active_scheduled_for')
             ->whereColumn('scheduled_for', '>=', 'routines.next_due_at')
             ->where('scheduled_for', '<', $today)
             ->get(['routine_id', 'scheduled_for'])
-            ->mapToGroups(fn (RoutineHistoryEntry $entry) => [$entry->routine_id => $entry->scheduled_for->toDateString()]);
+            ->mapToGroups(fn(RoutineHistoryEntry $entry) => [$entry->routine_id => $entry->scheduled_for->toDateString()]);
 
-        $items = $routines->map(fn (Routine $routine) => [
+        $items = $routines->map(fn(Routine $routine) => [
             ...$this->presentBase($routine),
             'lastCompletedAt' => $routine->getAttribute('last_completed_at'),
-            'missedTermsCount' => $routine->state === RoutineState::Active
+            'missedTermsCount' => $routine->state === ActivityType::Active
                 ? $this->schedule->missedTermsCount(
-                    $routine->scheduleData(), $routine->next_due_at->toDateString(), $today,
+                    $routine->scheduleData(),
+                    $routine->next_due_at->toDateString(),
+                    $today,
                     array_values($resolvedDates->get($routine->id)?->all() ?? []),
                 ) : 0,
         ])->values();
@@ -99,13 +104,20 @@ class RoutineController extends Controller
             $routine = $household->routines()->create([
                 ...$data,
                 'created_by' => $request->user()->id,
-                'state' => RoutineState::Active,
+                'state' => ActivityType::Active,
                 'version' => 1,
             ]);
 
             if ($initialDate) {
-                $this->createEntry($routine, $request->user(), RoutineAction::Completed, $initialDate, $initialDate,
-                    'Wykonanie podane przy dodawaniu rutyny.', $routine->starts_at->toDateString());
+                $this->createEntry(
+                    $routine,
+                    $request->user(),
+                    ActivityType::Completed,
+                    $initialDate,
+                    $initialDate,
+                    'Wykonanie podane przy dodawaniu rutyny.',
+                    $routine->starts_at->toDateString()
+                );
             }
 
             return $routine;
@@ -121,8 +133,10 @@ class RoutineController extends Controller
             $data = $request->routineData();
             $resolvedDates = $this->resolvedDates($record);
             $this->validateTerm($data, $resolvedDates);
-            $data['starts_at'] = $this->calculate(fn () => $this->schedule->editedStartDate(
-                $record->starts_at->toDateString(), $data['next_due_at'], $resolvedDates,
+            $data['starts_at'] = $this->calculate(fn() => $this->schedule->editedStartDate(
+                $record->starts_at->toDateString(),
+                $data['next_due_at'],
+                $resolvedDates,
             ));
             $household = $request->user()->households()->findOrFail($request->integer('householdId'));
             $record->household()->associate($household);
@@ -150,27 +164,35 @@ class RoutineController extends Controller
             $data = $request->validated();
             $scheduledFor = $data['scheduledFor'];
 
-            if ($record->state !== RoutineState::Active) {
+            if ($record->state !== ActivityType::Active) {
                 throw ValidationException::withMessages(['version' => 'Wznów rutynę, aby zapisać wykonanie lub pominięcie.']);
             }
             if ($scheduledFor !== $record->next_due_at->toDateString() || in_array($scheduledFor, $this->resolvedDates($record), true)) {
                 throw ValidationException::withMessages(['scheduledFor' => 'Ten termin został już zapisany lub zmieniony. Odśwież stronę.']);
             }
 
-            $type = RoutineAction::from($data['type']);
-            $actionAt = $type === RoutineAction::Skipped ? $this->schedule->today() : $data['actionAt'];
+            $type = ActivityType::from($data['type']);
+            $actionAt = $type === ActivityType::Skipped ? $this->schedule->today() : $data['actionAt'];
             $lastCompleted = $record->history()->whereNull('cancelled_at')
-                ->where('type', RoutineAction::Completed->value)->max('action_at');
+                ->where('type', ActivityType::Completed->value)->max('action_at');
 
-            if ($type === RoutineAction::Completed && $lastCompleted && $actionAt < $lastCompleted) {
+            if ($type === ActivityType::Completed && $lastCompleted && $actionAt < $lastCompleted) {
                 throw ValidationException::withMessages(['actionAt' => 'Data wykonania nie może być wcześniejsza niż ostatnie wykonanie rutyny.']);
             }
 
-            $nextDueAt = $this->calculate(fn () => $this->schedule->afterAction(
-                $record->scheduleData(), $record->starts_at->toDateString(), $scheduledFor, $actionAt, $type, $this->schedule->today(),
+            $nextDueAt = $this->calculate(fn() => $this->schedule->afterAction(
+                $record->scheduleData(),
+                $record->starts_at->toDateString(),
+                $scheduledFor,
+                $actionAt,
+                $type,
+                $this->schedule->today(),
             ));
-            $nextDueAt = $this->calculate(fn () => $this->schedule->restore(
-                $record->scheduleData(), $record->starts_at->toDateString(), $nextDueAt, [...$this->resolvedDates($record), $scheduledFor],
+            $nextDueAt = $this->calculate(fn() => $this->schedule->restore(
+                $record->scheduleData(),
+                $record->starts_at->toDateString(),
+                $nextDueAt,
+                [...$this->resolvedDates($record), $scheduledFor],
             ));
 
             $this->createEntry($record, $request->user(), $type, $scheduledFor, $actionAt, $data['notes'] ?? null, $record->next_due_at->toDateString());
@@ -185,9 +207,9 @@ class RoutineController extends Controller
         DB::transaction(function () use ($request, $routine, $entry): void {
             $record = $this->lockRoutine($routine, $request->integer('version'));
             $last = $record->history()->whereNull('cancelled_at')
-                ->whereIn('type', [RoutineAction::Completed->value, RoutineAction::Skipped->value])->first();
+                ->whereIn('type', [ActivityType::Completed->value, ActivityType::Skipped->value])->first();
 
-            if (! $last || $last->id !== $entry) {
+            if (!$last || $last->id !== $entry) {
                 throw ValidationException::withMessages(['version' => 'Można cofnąć tylko ostatnie niecofnięte wykonanie lub pominięcie. Odśwież stronę.']);
             }
 
@@ -197,8 +219,11 @@ class RoutineController extends Controller
                 'cancelled_by_name' => $request->user()->name,
                 'active_scheduled_for' => null,
             ]);
-            $nextDueAt = $this->calculate(fn () => $this->schedule->restore(
-                $record->scheduleData(), $record->starts_at->toDateString(), $last->previous_next_due_at->toDateString(), $this->resolvedDates($record),
+            $nextDueAt = $this->calculate(fn() => $this->schedule->restore(
+                $record->scheduleData(),
+                $record->starts_at->toDateString(),
+                $last->previous_next_due_at->toDateString(),
+                $this->resolvedDates($record),
             ));
             $record->update(['next_due_at' => $nextDueAt, 'version' => $record->version + 1]);
         }, 3);
@@ -210,28 +235,37 @@ class RoutineController extends Controller
     {
         DB::transaction(function () use ($request, $routine): void {
             $record = $this->lockRoutine($routine, $request->integer('version'));
-            $state = RoutineState::from($request->validated('state'));
+            $state = ActivityType::from($request->validated('state'));
 
             if ($state === $record->state) {
                 return;
             }
-            if ($state === RoutineState::Paused && $record->state !== RoutineState::Active) {
+            if ($state === ActivityType::Paused && $record->state !== ActivityType::Active) {
                 throw ValidationException::withMessages(['state' => 'Można wstrzymać tylko aktywną rutynę.']);
             }
 
-            $nextDueAt = $state === RoutineState::Active
-                ? $this->calculate(fn () => $this->schedule->resume(
-                    $record->scheduleData(), $record->starts_at->toDateString(), $record->next_due_at->toDateString(), $this->schedule->today(), $this->resolvedDates($record),
+            $nextDueAt = $state === ActivityType::Active
+                ? $this->calculate(fn() => $this->schedule->resume(
+                    $record->scheduleData(),
+                    $record->starts_at->toDateString(),
+                    $record->next_due_at->toDateString(),
+                    $this->schedule->today(),
+                    $this->resolvedDates($record),
                 ))
                 : $record->next_due_at->toDateString();
             $type = match ($state) {
-                RoutineState::Paused => RoutineAction::Paused,
-                RoutineState::Archived => RoutineAction::Archived,
-                RoutineState::Active => $record->state === RoutineState::Archived ? RoutineAction::Restored : RoutineAction::Resumed,
+                ActivityType::Paused => ActivityType::Paused,
+                ActivityType::Archived => ActivityType::Archived,
+                ActivityType::Active => $record->state === ActivityType::Archived ? ActivityType::Restored : ActivityType::Resumed,
             };
             $this->createEntry(
-                $record, $request->user(), $type,
-                $nextDueAt, $this->schedule->today(), null, $record->next_due_at->toDateString(),
+                $record,
+                $request->user(),
+                $type,
+                $nextDueAt,
+                $this->schedule->today(),
+                null,
+                $record->next_due_at->toDateString(),
             );
             $record->update(['state' => $state, 'next_due_at' => $nextDueAt, 'version' => $record->version + 1]);
         }, 3);
@@ -255,8 +289,8 @@ class RoutineController extends Controller
     private function resolvedDates(Routine $routine): array
     {
         return array_values($routine->history()->whereNull('cancelled_at')
-            ->whereIn('type', [RoutineAction::Completed->value, RoutineAction::Skipped->value])->get()
-            ->map(fn (RoutineHistoryEntry $entry) => $entry->scheduled_for->toDateString())->all());
+            ->whereIn('type', [ActivityType::Completed->value, ActivityType::Skipped->value])->get()
+            ->map(fn(RoutineHistoryEntry $entry) => $entry->scheduled_for->toDateString())->all());
     }
 
     /** @param array<string, mixed> $data
@@ -264,8 +298,10 @@ class RoutineController extends Controller
      */
     private function validateTerm(array $data, array $resolvedDates): void
     {
-        if ($data['schedule_type'] === RoutineScheduleType::Weekdays->value &&
-            ! in_array((int) CarbonImmutable::parse($data['next_due_at'])->dayOfWeek, $data['weekdays'], true)) {
+        if (
+            $data['schedule_type'] === RoutineScheduleType::Weekdays->value &&
+            !in_array((int) CarbonImmutable::parse($data['next_due_at'])->dayOfWeek, $data['weekdays'], true)
+        ) {
             throw ValidationException::withMessages(['nextDueAt' => 'Termin musi przypadać w wybrany dzień tygodnia.']);
         }
         if (in_array($data['next_due_at'], $resolvedDates, true)) {
@@ -273,13 +309,16 @@ class RoutineController extends Controller
         }
     }
 
-    private function createEntry(Routine $routine, User $user, RoutineAction $type, string $scheduledFor, string $actionAt, ?string $notes, string $previousDate): void
+    private function createEntry(Routine $routine, User $user, ActivityType $type, string $scheduledFor, string $actionAt, ?string $notes, string $previousDate): void
     {
         $routine->history()->create([
-            'user_id' => $user->id, 'author_name' => $user->name,
-            'type' => $type, 'scheduled_for' => $scheduledFor,
-            'active_scheduled_for' => $type->isTerm() ? $scheduledFor : null,
-            'action_at' => $actionAt, 'notes' => $notes,
+            'user_id' => $user->id,
+            'author_name' => $user->name,
+            'type' => $type,
+            'scheduled_for' => $scheduledFor,
+            'active_scheduled_for' => $type->isRoutineTerm() ? $scheduledFor : null,
+            'action_at' => $actionAt,
+            'notes' => $notes,
             'previous_next_due_at' => $previousDate,
         ]);
     }
@@ -300,7 +339,8 @@ class RoutineController extends Controller
         return [
             'id' => $routine->id,
             'householdId' => $routine->household_id,
-            'name' => $routine->name, 'category' => $routine->category->value,
+            'name' => $routine->name,
+            'category' => $routine->category->value,
             'state' => $routine->state->value,
             'scheduleType' => $routine->schedule_type->value,
             'intervalCount' => $routine->interval_count,
@@ -319,7 +359,7 @@ class RoutineController extends Controller
             'version' => $routine->version,
             'startsAt' => $routine->starts_at->toDateString(),
             'notes' => $routine->notes ?? '',
-            'history' => $routine->history->map(fn (RoutineHistoryEntry $entry) => [
+            'history' => $routine->history->map(fn(RoutineHistoryEntry $entry) => [
                 'id' => (string) $entry->id,
                 'type' => $entry->type->value,
                 'scheduledFor' => $entry->scheduled_for->toDateString(),
@@ -330,7 +370,8 @@ class RoutineController extends Controller
                 'previousNextDueAt' => $entry->previous_next_due_at->toDateString(),
                 'cancelledAt' => $entry->cancelled_at?->toIso8601String(),
                 'cancelledBy' => $entry->cancelled_at ? [
-                    'id' => $entry->cancelled_by ?? 0, 'name' => $entry->cancelled_by_name ?? 'Usunięty użytkownik',
+                    'id' => $entry->cancelled_by ?? 0,
+                    'name' => $entry->cancelled_by_name ?? 'Usunięty użytkownik',
                 ] : null,
             ])->values(),
         ];

@@ -1,12 +1,13 @@
 import { FileTextOutlined } from '@ant-design/icons';
 import { router, useForm } from '@inertiajs/react';
-import { Form, Modal, Tag, message } from 'antd';
+import { Form, Tag, message } from 'antd';
 import { useState } from 'react';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import DocumentMultiSelect from '@/components/documents/document-multi-select';
 import SectionCard from '@/components/section-card';
 import SurfaceBox from '@/components/surface-box';
-import type { DocumentOption, DocumentTarget } from '@/pages/documents/types';
+import type { DocumentOption, DocumentTarget, DocumentTargetType } from '@/pages/documents/types';
 import {
     formatDocumentDate,
     getDocumentCategoryLabel,
@@ -21,7 +22,7 @@ export default function LinkedDocumentsSection({
     editableTarget,
     documents: availableDocuments,
 }: {
-    kind: 'car' | 'thing';
+    kind: DocumentTargetType;
     id: string;
     editableTarget?: DocumentTarget;
     documents: DocumentOption[];
@@ -114,8 +115,9 @@ export default function LinkedDocumentsSection({
                     </p>
                 )}
             </SectionCard>
+
             {editableTarget && (
-                <Modal
+                <AppModal
                     title="Edytuj dokumenty"
                     open={editing}
                     centered
@@ -180,7 +182,7 @@ export default function LinkedDocumentsSection({
                             />
                         </Form.Item>
                     </Form>
-                </Modal>
+                </AppModal>
             )}
         </>
     );

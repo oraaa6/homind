@@ -1,15 +1,15 @@
-import { HomeOutlined, UserAddOutlined } from '@ant-design/icons';
-import { Head, useForm } from '@inertiajs/react';
-import { Avatar, Form, Input, List, message } from 'antd';
 import Button from '@/components/Button';
 import SectionCard from '@/components/section-card';
 import { update as updateHousehold } from '@/routes/households';
 import { store as addHouseholdMember } from '@/routes/households/members';
+import type { User } from '@/types/auth';
+import type { Household } from '@/types/household';
+import { HomeOutlined, UserAddOutlined } from '@ant-design/icons';
+import { Head, useForm } from '@inertiajs/react';
+import { Avatar, Form, Input, List, message } from 'antd';
 
-type HouseholdSettings = {
-    id: number;
-    name: string;
-    users: { id: number; name: string; email: string }[];
+type HouseholdSettings = Household & {
+    users: Pick<User, 'id' | 'name' | 'email'>[];
 };
 
 export default function HouseholdSettingsPage({

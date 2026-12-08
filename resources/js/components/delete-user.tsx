@@ -1,10 +1,11 @@
-import { Form } from '@inertiajs/react';
-import { Alert, Button, Input, Modal, Typography } from 'antd';
-import type { InputRef } from 'antd';
-import { useRef, useState } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import AppModal from '@/components/app-modal';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { Form } from '@inertiajs/react';
+import type { InputRef } from 'antd';
+import { Alert, Button, Input, Typography } from 'antd';
+import { useRef, useState } from 'react';
 
 export default function DeleteUser() {
     const [open, setOpen] = useState(false);
@@ -34,7 +35,7 @@ export default function DeleteUser() {
                 }
             />
 
-            <Modal
+            <AppModal
                 title="Are you sure you want to delete your account?"
                 open={open}
                 footer={null}
@@ -93,7 +94,7 @@ export default function DeleteUser() {
                         </>
                     )}
                 </Form>
-            </Modal>
+            </AppModal>
         </div>
     );
 }

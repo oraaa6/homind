@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\RoutineAction;
+use App\Enums\ActivityType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  * @property int $routine_id
  * @property int|null $user_id
  * @property string $author_name
- * @property RoutineAction $type
+ * @property ActivityType $type
  * @property Carbon $scheduled_for
  * @property Carbon|null $active_scheduled_for
  * @property Carbon $action_at
@@ -46,7 +46,7 @@ class RoutineHistoryEntry extends Model
             'routine_id' => 'integer',
             'user_id' => 'integer',
             'cancelled_by' => 'integer',
-            'type' => RoutineAction::class,
+            'type' => ActivityType::class,
             'scheduled_for' => 'date',
             'active_scheduled_for' => 'date',
             'action_at' => 'date',

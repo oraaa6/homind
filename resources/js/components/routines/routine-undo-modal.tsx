@@ -1,11 +1,13 @@
 import { CalendarOutlined, UndoOutlined } from '@ant-design/icons';
 import { useForm } from '@inertiajs/react';
-import { Alert, message, Modal } from 'antd';
+import { Alert, message } from 'antd';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import SurfaceBox from '@/components/surface-box';
 import type { Routine, RoutineHistoryEntry } from '@/pages/routines/types';
 import { formatRoutineDate } from '@/pages/routines/utils';
 import { undo as undoAction } from '@/routes/routines/actions';
+import { ActivityType } from '@/types/activity';
 
 export default function RoutineUndoModal({
     routine,
@@ -28,22 +30,20 @@ export default function RoutineUndoModal({
     };
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={720}
             onCancel={onClose}
             title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        {entry.type === 'completed'
-                            ? 'Cofnij ostatnie wykonanie'
-                            : 'Cofnij ostatnie pominięcie'}
-                    </h2>
-                    <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                        Rutyna: <strong>{routine.name}</strong>
-                    </p>
-                </div>
+                entry.type === ActivityType.Completed
+                    ? 'Cofnij ostatnie wykonanie'
+                    : 'Cofnij ostatnie pominięcie'
+            }
+            subtitle={
+                <>
+                    Rutyna: <strong>{routine.name}</strong>
+                </>
             }
             footer={
                 <div className="flex flex-wrap justify-end gap-2">
@@ -87,6 +87,6 @@ export default function RoutineUndoModal({
                 Przywrócimy poprzedni termin. Wpis pozostanie w historii jako
                 cofnięty.
             </p>
-        </Modal>
+        </AppModal>
     );
 }

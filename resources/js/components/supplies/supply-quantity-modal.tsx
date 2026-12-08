@@ -1,6 +1,4 @@
-import type { FormDataErrors } from '@inertiajs/core';
-import { useForm } from '@inertiajs/react';
-import { Form, InputNumber, Modal, message } from 'antd';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import { useFormValidation } from '@/hooks/use-form-validation';
 import { formatNumber } from '@/lib/utils';
@@ -10,6 +8,9 @@ import {
     supplyFieldLimits,
 } from '@/pages/supplies/validation';
 import { update as updateSupplyQuantity } from '@/routes/supplies/quantity';
+import type { FormDataErrors } from '@inertiajs/core';
+import { useForm } from '@inertiajs/react';
+import { Form, InputNumber, message } from 'antd';
 
 type Props = {
     supply: Supply;
@@ -56,7 +57,7 @@ export default function SupplyQuantityModal({ supply, onClose }: Props) {
     };
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={560}
@@ -65,16 +66,8 @@ export default function SupplyQuantityModal({ supply, onClose }: Props) {
             mask={{ closable: !form.processing }}
             keyboard={!form.processing}
             destroyOnHidden
-            title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        Zmień ilość
-                    </h2>
-                    <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                        {supply.name}
-                    </p>
-                </div>
-            }
+            title="Zmień ilość"
+            subtitle={supply.name}
             footer={
                 <div className="flex justify-end gap-2">
                     <Button
@@ -132,6 +125,6 @@ export default function SupplyQuantityModal({ supply, onClose }: Props) {
                     />
                 </Form.Item>
             </Form>
-        </Modal>
+        </AppModal>
     );
 }

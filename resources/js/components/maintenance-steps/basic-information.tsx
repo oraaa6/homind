@@ -2,19 +2,25 @@ import { Alert, Form, Input, Select } from 'antd';
 import SectionCard from '@/components/section-card';
 import type { MaintenanceThingOption } from '@/pages/maintenance/types';
 
+type Props = {
+    maintainableThings: MaintenanceThingOption[];
+    disabled: boolean;
+    nameError?: string;
+    thingError?: string;
+};
+
 export default function BasicInformationStep({
     maintainableThings,
     disabled,
     nameError,
     thingError,
-}: {
-    maintainableThings: MaintenanceThingOption[];
-    disabled: boolean;
-    nameError?: string;
-    thingError?: string;
-}) {
+}: Props) {
     return (
-        <SectionCard number="01" title="Podstawowe informacje" className="xl:p-9">
+        <SectionCard
+            number="01"
+            title="Podstawowe informacje"
+            className="xl:p-9"
+        >
             <Form.Item
                 label="Nazwa serwisu / przeglądu"
                 name="name"

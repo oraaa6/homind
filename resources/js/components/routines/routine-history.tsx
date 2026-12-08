@@ -11,12 +11,22 @@ import {
     isRoutineTermEntry,
 } from '@/pages/routines/utils';
 import type { ActivityEntry } from '@/types/activity';
+import { ActivityType } from '@/types/activity';
 
 const stateHistoryLabels = {
-    paused: { title: 'Rutyna wstrzymana', dateLabel: 'Wstrzymano' },
-    resumed: { title: 'Rutyna wznowiona', dateLabel: 'Wznowiono' },
-    archived: { title: 'Rutyna zarchiwizowana', dateLabel: 'Zarchiwizowano' },
-    restored: {
+    [ActivityType.Paused]: {
+        title: 'Rutyna wstrzymana',
+        dateLabel: 'Wstrzymano',
+    },
+    [ActivityType.Resumed]: {
+        title: 'Rutyna wznowiona',
+        dateLabel: 'Wznowiono',
+    },
+    [ActivityType.Archived]: {
+        title: 'Rutyna zarchiwizowana',
+        dateLabel: 'Zarchiwizowano',
+    },
+    [ActivityType.Restored]: {
         title: 'Rutyna przywrócona z archiwum',
         dateLabel: 'Przywrócono',
     },
@@ -34,10 +44,10 @@ export default function RoutineHistory({ routine }: { routine: Routine }) {
         .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))
         .map((entry) => {
             if (
-                entry.type === 'paused' ||
-                entry.type === 'resumed' ||
-                entry.type === 'archived' ||
-                entry.type === 'restored'
+                entry.type === ActivityType.Paused ||
+                entry.type === ActivityType.Resumed ||
+                entry.type === ActivityType.Archived ||
+                entry.type === ActivityType.Restored
             ) {
                 return {
                     id: entry.id,
@@ -46,7 +56,8 @@ export default function RoutineHistory({ routine }: { routine: Routine }) {
                     date: entry.actionAt,
                     author: entry.author.name,
                     description:
-                        entry.type === 'resumed' || entry.type === 'restored'
+                        entry.type === ActivityType.Resumed ||
+                        entry.type === ActivityType.Restored
                             ? `Kolejny termin: ${formatRoutineDate(entry.scheduledFor)}`
                             : null,
                 };
@@ -56,11 +67,11 @@ export default function RoutineHistory({ routine }: { routine: Routine }) {
                 entry.scheduledFor,
                 entry.actionAt,
             );
-            const completed = entry.type === 'completed';
+            const completed = entry.type === ActivityType.Completed;
 
             return {
                 id: entry.id,
-                type: entry.cancelledAt ? 'deleted' : entry.type,
+                type: entry.cancelledAt ? ActivityType.Deleted : entry.type,
                 title: entry.cancelledAt
                     ? completed
                         ? 'Wykonanie cofnięte'

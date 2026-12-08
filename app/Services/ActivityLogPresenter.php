@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ActivityType;
 use App\Models\ActivityLog;
 
 class ActivityLogPresenter
@@ -17,7 +18,7 @@ class ActivityLogPresenter
             'description' => $description,
             'date' => $log->created_at?->toIso8601String() ?? '',
             'author' => $log->user?->name ?? 'Nieznany użytkownik',
-            'type' => $type,
+            'type' => $type->value,
         ];
     }
 
@@ -28,14 +29,14 @@ class ActivityLogPresenter
 
         [$title, $description] = match ($log->event) {
             'thing_added' => [
-                'Dodano przedmiot do '.$this->placeLabel(
+                'Dodano przedmiot do ' . $this->placeLabel(
                     $details['place_kind'] ?? null,
                     $details['place_name'] ?? null,
                 ),
                 $this->quantity($details['quantity'] ?? null, $details['unit'] ?? null),
             ],
             'thing_moved' => [
-                'Przeniesiono przedmiot do '.$this->placeLabel(
+                'Przeniesiono przedmiot do ' . $this->placeLabel(
                     $details['to_place_kind'] ?? null,
                     $details['to_place_name'] ?? null,
                 ),
@@ -55,10 +56,10 @@ class ActivityLogPresenter
             'date' => $log->created_at?->toIso8601String() ?? '',
             'author' => $log->user?->name ?? 'Nieznany użytkownik',
             'type' => match ($log->event) {
-                'thing_added' => 'added',
-                'thing_moved' => 'moved',
-                'thing_deleted' => 'deleted',
-                default => 'updated',
+                'thing_added' => ActivityType::Added->value,
+                'thing_moved' => ActivityType::Moved->value,
+                'thing_deleted' => ActivityType::Deleted->value,
+                default => ActivityType::Updated->value,
             },
         ];
     }
@@ -71,7 +72,7 @@ class ActivityLogPresenter
         return [$title, $description];
     }
 
-    /** @return array{string, string|null, string} */
+    /** @return array{string, string|null, ActivityType} */
     private function present(ActivityLog $log): array
     {
         $details = $log->details ?? [];
@@ -83,33 +84,33 @@ class ActivityLogPresenter
             'thing_added' => [
                 "Przedmiot został dodany: {$name}",
                 $this->quantity($details['quantity'] ?? null, $details['unit'] ?? null),
-                'added',
+                ActivityType::Added,
             ],
             'thing_moved' => [
                 "Przeniesiono przedmiot: {$name}",
                 $this->path($from, $to),
-                'moved',
+                ActivityType::Moved,
             ],
             'thing_quantity_changed' => [
                 "Zmieniono ilość: {$name}",
                 $this->quantityChange($details),
-                'updated',
+                ActivityType::Updated,
             ],
-            'thing_deleted' => ["Usunięto przedmiot: {$name}", null, 'deleted'],
-            'place_created' => ["Dodano lokalizację: {$name}", null, 'created'],
+            'thing_deleted' => ["Usunięto przedmiot: {$name}", null, ActivityType::Deleted],
+            'place_created' => ["Dodano lokalizację: {$name}", null, ActivityType::Created],
             'place_moved' => [
                 "Przeniesiono lokalizację: {$name}",
                 $this->path($from, $to),
-                'moved',
+                ActivityType::Moved,
             ],
-            'place_updated' => ["Zaktualizowano lokalizację: {$name}", null, 'updated'],
+            'place_updated' => ["Zaktualizowano lokalizację: {$name}", null, ActivityType::Updated],
             'place_code_regenerated' => [
                 "Wygenerowano nowy kod: {$name}",
-                ($details['old_identifier'] ?? '—').' → '.($details['identifier'] ?? '—'),
-                'updated',
+                ($details['old_identifier'] ?? '—') . ' → ' . ($details['identifier'] ?? '—'),
+                ActivityType::Updated,
             ],
-            'place_deleted' => ["Usunięto lokalizację: {$name}", null, 'deleted'],
-            default => ['Zarejestrowano aktywność', null, 'updated'],
+            'place_deleted' => ["Usunięto lokalizację: {$name}", null, ActivityType::Deleted],
+            default => ['Zarejestrowano aktywność', null, ActivityType::Updated],
         };
     }
 
@@ -119,12 +120,12 @@ class ActivityLogPresenter
             return null;
         }
 
-        return ($from ?? 'Nieznane miejsce').' → '.($to ?? 'Nieznane miejsce');
+        return ($from ?? 'Nieznane miejsce') . ' → ' . ($to ?? 'Nieznane miejsce');
     }
 
     private function quantity(int|string|null $quantity, ?string $unit): ?string
     {
-        return $quantity === null ? null : $quantity.' '.($unit ?? '');
+        return $quantity === null ? null : $quantity . ' ' . ($unit ?? '');
     }
 
     private function placeLabel(?string $kind, ?string $name): string
@@ -136,7 +137,7 @@ class ActivityLogPresenter
             default => 'miejsca',
         };
 
-        return $kindLabel.': '.($name ?? 'nieznane');
+        return $kindLabel . ': ' . ($name ?? 'nieznane');
     }
 
     /** @param array<string, mixed> $details */

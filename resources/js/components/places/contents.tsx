@@ -15,13 +15,12 @@ const contentTitles = {
     room: 'Przedmioty w tej lokalizacji',
 };
 
-export default function PlaceContents({
-    items,
-    kind,
-}: {
+type Props = {
     items: Thing[];
     kind: Place['kind'];
-}) {
+};
+
+export default function PlaceContents({ items, kind }: Props) {
     const controls = useListControls({
         items,
         getFilterValue: (item) => item.category,

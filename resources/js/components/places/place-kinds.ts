@@ -3,7 +3,6 @@ import {
     HomeOutlined,
     InboxOutlined,
 } from '@ant-design/icons';
-import type { Place } from '@/pages/places/types';
 
 export const placeKinds = {
     rack: {
@@ -30,14 +29,4 @@ export const placeKinds = {
         prefix: 'LOC',
         labelType: 'STREFA',
     },
-} satisfies Record<
-    Place['kind'],
-    {
-        label: string;
-        title: string;
-        description: string;
-        icon: typeof HomeOutlined;
-        prefix: string;
-        labelType: string;
-    }
->;
+};

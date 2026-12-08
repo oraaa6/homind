@@ -8,7 +8,8 @@ import Heading from '@/components/heading';
 import MaintenanceCompletionModal from '@/components/maintenance/maintenance-completion-modal';
 import MaintenanceServiceCard from '@/components/maintenance/maintenance-service-card';
 import SectionCard from '@/components/section-card';
-import type { DocumentOption } from '@/pages/documents/types';
+import { DocumentTargetType  } from '@/pages/documents/types';
+import type {DocumentOption} from '@/pages/documents/types';
 import { maintenance } from '@/routes';
 import { add as addMaintenance } from '@/routes/maintenance';
 import type { MaintenanceDevice, MaintenanceService } from './types';
@@ -69,11 +70,11 @@ export default function MaintenanceShow({
                 />
 
                 <LinkedDocumentsSection
-                    kind="thing"
+                    kind={DocumentTargetType.Thing}
                     id={String(device.id)}
                     documents={documents}
                     editableTarget={{
-                        kind: 'thing',
+                        kind: DocumentTargetType.Thing,
                         id: String(device.id),
                         householdId: device.householdId,
                         name: device.name,

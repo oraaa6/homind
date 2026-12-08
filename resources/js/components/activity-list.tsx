@@ -1,36 +1,37 @@
 import {
+    CheckCircleOutlined,
     DeleteOutlined,
     DownOutlined,
     EditOutlined,
     EnvironmentOutlined,
     ExportOutlined,
-    PlusCircleOutlined,
-    CheckCircleOutlined,
     ForwardOutlined,
+    InboxOutlined,
     PauseCircleOutlined,
     PlayCircleOutlined,
-    InboxOutlined,
+    PlusCircleOutlined,
     UndoOutlined,
 } from '@ant-design/icons';
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import Button from '@/components/Button';
-import type { ActivityEntry } from '@/types/activity';
+import { ActivityType } from '@/types/activity';
+import type { ActivityEntry, ActivityEventType } from '@/types/activity';
 
 const activityIcons = {
-    added: PlusCircleOutlined,
-    moved: ExportOutlined,
-    created: EnvironmentOutlined,
-    updated: EditOutlined,
-    deleted: DeleteOutlined,
-    completed: CheckCircleOutlined,
-    skipped: ForwardOutlined,
-    paused: PauseCircleOutlined,
-    resumed: PlayCircleOutlined,
-    archived: InboxOutlined,
-    restored: UndoOutlined,
-};
+    [ActivityType.Added]: PlusCircleOutlined,
+    [ActivityType.Moved]: ExportOutlined,
+    [ActivityType.Created]: EnvironmentOutlined,
+    [ActivityType.Updated]: EditOutlined,
+    [ActivityType.Deleted]: DeleteOutlined,
+    [ActivityType.Completed]: CheckCircleOutlined,
+    [ActivityType.Skipped]: ForwardOutlined,
+    [ActivityType.Paused]: PauseCircleOutlined,
+    [ActivityType.Resumed]: PlayCircleOutlined,
+    [ActivityType.Archived]: InboxOutlined,
+    [ActivityType.Restored]: UndoOutlined,
+} satisfies Record<ActivityEventType, typeof CheckCircleOutlined>;
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
     dateStyle: 'short',

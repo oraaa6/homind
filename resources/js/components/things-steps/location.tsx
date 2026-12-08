@@ -1,11 +1,12 @@
-import { EnvironmentOutlined, QrcodeOutlined } from '@ant-design/icons';
-import { Scanner } from '@yudiel/react-qr-scanner';
-import { Alert, Checkbox, Form, Input, Modal, Select } from 'antd';
-import { useState } from 'react';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import SectionCard from '@/components/section-card';
 import type { ThingFormState, ThingPlaceOption } from '@/pages/things/types';
 import { PlaceType } from '@/types/place';
+import { EnvironmentOutlined, QrcodeOutlined } from '@ant-design/icons';
+import { Scanner } from '@yudiel/react-qr-scanner';
+import { Alert, Checkbox, Form, Input, Select } from 'antd';
+import { useState } from 'react';
 
 function getPlaceFromQr(
     code: string,
@@ -230,7 +231,7 @@ export default function LocationStep({
                 )}
             </SectionCard>
 
-            <Modal
+            <AppModal
                 title="Zeskanuj kod QR lokalizacji"
                 open={scannerOpen}
                 onCancel={() => {
@@ -300,7 +301,7 @@ export default function LocationStep({
                         Wybierz
                     </Button>
                 </div>
-            </Modal>
+            </AppModal>
         </>
     );
 }

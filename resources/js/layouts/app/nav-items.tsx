@@ -15,8 +15,8 @@ import {
 import { Link, router } from '@inertiajs/react';
 import type { MenuProps } from 'antd';
 import {
-    dashboard,
     cars,
+    dashboard,
     documents,
     expenses,
     logout,
@@ -30,6 +30,7 @@ import {
 } from '@/routes';
 import { settings as householdSettings } from '@/routes/households';
 import { edit as editProfile } from '@/routes/profile';
+import type { Household } from '@/types/household';
 
 export type NavItems = NonNullable<MenuProps['items']>;
 
@@ -121,9 +122,7 @@ export function getNavItems(): NavItems {
     ];
 }
 
-export function getBottomNavItems(
-    households: { id: number; name: string }[] = [],
-): NavItems {
+export function getBottomNavItems(households: Household[] = []): NavItems {
     return [
         ...(households.length
             ? households.map((household) => ({

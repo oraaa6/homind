@@ -1,7 +1,3 @@
-import { DeleteOutlined, EnvironmentOutlined } from '@ant-design/icons';
-import { Head, router } from '@inertiajs/react';
-import { message, Popconfirm } from 'antd';
-import { useState } from 'react';
 import Button from '@/components/Button';
 import Heading from '@/components/heading';
 import PlaceActivityCard from '@/components/places/activity';
@@ -14,7 +10,11 @@ import type { Thing } from '@/pages/things/types';
 import { places } from '@/routes';
 import { destroy as destroyPlace, show as showPlace } from '@/routes/places';
 import { PlaceType } from '@/types/place';
-import type { Place, PlaceActivity } from './types';
+import { DeleteOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import { Head, router } from '@inertiajs/react';
+import { message, Popconfirm } from 'antd';
+import { useState } from 'react';
+import type { Place, PlaceActivity, RoomOption } from './types';
 
 export default function ShowPlace({
     place,
@@ -33,7 +33,7 @@ export default function ShowPlace({
     historyHasMore: boolean;
     parentName?: string | null;
     placePath?: string;
-    rooms: { id: number; name: string }[];
+    rooms: RoomOption[];
 }) {
     const [locationModalOpen, setLocationModalOpen] = useState(false);
     const room = parentName ?? place.name;
@@ -65,7 +65,7 @@ export default function ShowPlace({
                 title={place.name}
                 description={`${place.qrCode ? `#${place.id} · ` : ''}${placeKinds[place.kind].label} · ${room}`}
                 backLink={{
-                    href: places().url
+                    href: places().url,
                 }}
                 actions={
                     <Popconfirm

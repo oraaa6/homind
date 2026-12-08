@@ -3,19 +3,21 @@ import { QRCode } from 'antd';
 import type { Place } from '@/pages/places/types';
 import { placeKinds } from './place-kinds';
 
+type Props = {
+    identifier: string;
+    name: string;
+    room?: string;
+    kind: Place['kind'];
+    value?: string;
+};
+
 export default function LabelPreview({
     identifier,
     name,
     room,
     kind,
     value,
-}: {
-    identifier: string;
-    name: string;
-    room?: string;
-    kind: Place['kind'];
-    value?: string;
-}) {
+}: Props) {
     return (
         <div className="rounded-2xl bg-surface-muted p-3 sm:p-5">
             <div className="rounded-xl bg-(--white) p-4 text-foreground shadow-sm sm:p-5">

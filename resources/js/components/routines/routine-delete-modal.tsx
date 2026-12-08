@@ -1,9 +1,10 @@
-import { DeleteOutlined } from '@ant-design/icons';
-import { useForm } from '@inertiajs/react';
-import { Alert, message, Modal } from 'antd';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import type { Routine } from '@/pages/routines/types';
 import { destroy } from '@/routes/routines';
+import { DeleteOutlined } from '@ant-design/icons';
+import { useForm } from '@inertiajs/react';
+import { Alert, message } from 'antd';
 
 export default function RoutineDeleteModal({
     routine,
@@ -23,7 +24,7 @@ export default function RoutineDeleteModal({
     };
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={720}
@@ -31,15 +32,11 @@ export default function RoutineDeleteModal({
             closable={!form.processing}
             mask={{ closable: !form.processing }}
             keyboard={!form.processing}
-            title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        Usuń rutynę
-                    </h2>
-                    <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                        Rutyna: <strong>{routine.name}</strong>
-                    </p>
-                </div>
+            title="Usuń rutynę"
+            subtitle={
+                <>
+                    Rutyna: <strong>{routine.name}</strong>
+                </>
             }
             footer={
                 <div className="flex flex-wrap justify-end gap-2">
@@ -76,6 +73,6 @@ export default function RoutineDeleteModal({
                 Rutyna i cała jej historia zostaną trwale usunięte. Tej operacji
                 nie można cofnąć.
             </p>
-        </Modal>
+        </AppModal>
     );
 }

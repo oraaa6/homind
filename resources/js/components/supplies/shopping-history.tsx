@@ -14,6 +14,7 @@ import {
 } from '@/pages/supplies/purchases';
 import type { PurchaseRecord, Supply } from '@/pages/supplies/types';
 import type { ActivityEntry } from '@/types/activity';
+import { ActivityType } from '@/types/activity';
 
 export default function ShoppingHistory({
     records,
@@ -65,7 +66,9 @@ export default function ShoppingHistory({
             date: group.purchasedAt,
             dateLabel: 'Zakup',
             author: group.confirmedBy?.name,
-            type: group.cancelledAt ? 'deleted' : 'completed',
+            type: group.cancelledAt
+                ? ActivityType.Deleted
+                : ActivityType.Completed,
         }));
 
     return (

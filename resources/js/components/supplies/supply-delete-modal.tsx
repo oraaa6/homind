@@ -1,10 +1,11 @@
-import { DeleteOutlined } from '@ant-design/icons';
-import { router } from '@inertiajs/react';
-import { Modal, message } from 'antd';
-import { useState } from 'react';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import type { Supply } from '@/pages/supplies/types';
 import { destroy } from '@/routes/supplies';
+import { DeleteOutlined } from '@ant-design/icons';
+import { router } from '@inertiajs/react';
+import { message } from 'antd';
+import { useState } from 'react';
 
 export default function SupplyDeleteModal({
     supply,
@@ -29,22 +30,18 @@ export default function SupplyDeleteModal({
     };
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={720}
             closable={!processing}
             mask={{ closable: !processing }}
             keyboard={!processing}
-            title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        Usuń produkt
-                    </h2>
-                    <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                        Produkt: <strong>{supply.name}</strong>
-                    </p>
-                </div>
+            title="Usuń produkt"
+            subtitle={
+                <>
+                    Produkt: <strong>{supply.name}</strong>
+                </>
             }
             onCancel={onClose}
             footer={
@@ -84,6 +81,6 @@ export default function SupplyDeleteModal({
                     stan.
                 </p>
             )}
-        </Modal>
+        </AppModal>
     );
 }

@@ -14,15 +14,12 @@ import type { Place } from '@/pages/places/types';
 import places from '@/routes/places';
 import LabelPreview from './label-preview';
 
-export default function PlaceLabelCard({
-    place,
-    room,
-    url,
-}: {
+type Props = {
     place: Place;
     room?: string;
     url: string;
-}) {
+};
+export default function PlaceLabelCard({ place, room, url }: Props) {
     const printLabel = usePrintPlaceLabel(place.id, place.name);
     const regenerateForm = useForm({});
 

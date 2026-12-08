@@ -70,7 +70,7 @@ export default function ExpenseFilterControls({
                 <DatePicker
                     aria-label="Wydatki od daty"
                     size="large"
-                    className="w-full!"
+                    className="h-10! w-full!"
                     format="DD.MM.YYYY"
                     placeholder="Wybierz"
                     value={dateFrom ? dayjs(dateFrom) : null}
@@ -88,7 +88,7 @@ export default function ExpenseFilterControls({
                 <DatePicker
                     aria-label="Wydatki do daty"
                     size="large"
-                    className="w-full!"
+                    className="h-10! w-full!"
                     format="DD.MM.YYYY"
                     placeholder="Wybierz"
                     value={dateTo ? dayjs(dateTo) : null}

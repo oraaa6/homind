@@ -1,6 +1,3 @@
-import { PlusOutlined } from '@ant-design/icons';
-import { Head, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
 import Button from '@/components/Button';
 import Filters from '@/components/filters';
 import Heading from '@/components/heading';
@@ -12,9 +9,12 @@ import { routineCategoryLabels } from '@/constants/routine-categories';
 import useListControls, { SortValue } from '@/hooks/use-list-controls';
 import { routines as routinesRoute } from '@/routes';
 import { add, show } from '@/routes/routines';
+import { ActivityType } from '@/types/activity';
 import type { Household } from '@/types/household';
+import { PlusOutlined } from '@ant-design/icons';
+import { Head, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import type { RoutineListItem } from './types';
-import { RoutineState } from './types';
 import {
     formatRoutineDate,
     getRoutineCategoryFilters,
@@ -28,7 +28,7 @@ export default function Routines({
     routines: RoutineListItem[];
 }) {
     const { households = [] } = usePage<{ households: Household[] }>().props;
-    const [state, setState] = useState(RoutineState.Active);
+    const [state, setState] = useState(ActivityType.Active);
     const stateRoutines = routines.filter((routine) => routine.state === state);
     const controls = useListControls({
         items: stateRoutines,
@@ -68,9 +68,9 @@ export default function Routines({
         secondaryValue: (
             <div className="flex flex-col gap-1">
                 <span>
-                    {state === RoutineState.Active
+                    {state === ActivityType.Active
                         ? `Kolejny termin: ${formatRoutineDate(routine.nextDueAt)}`
-                        : state === RoutineState.Paused
+                        : state === ActivityType.Paused
                           ? 'Harmonogram wstrzymany'
                           : 'Rutyna w archiwum'}
                 </span>
@@ -109,9 +109,9 @@ export default function Routines({
                     className="flex flex-wrap gap-2"
                 >
                     {[
-                        { value: RoutineState.Active, label: 'Aktywne' },
-                        { value: RoutineState.Paused, label: 'Wstrzymane' },
-                        { value: RoutineState.Archived, label: 'Archiwum' },
+                        { value: ActivityType.Active, label: 'Aktywne' },
+                        { value: ActivityType.Paused, label: 'Wstrzymane' },
+                        { value: ActivityType.Archived, label: 'Archiwum' },
                     ].map((option) => (
                         <Button
                             key={option.value}
@@ -124,7 +124,7 @@ export default function Routines({
                                 setState(option.value);
                                 controls.onFilterChange('all');
                                 controls.onSortChange(
-                                    option.value === RoutineState.Active
+                                    option.value === ActivityType.Active
                                         ? SortValue.EarliestDate
                                         : SortValue.Name,
                                 );
@@ -149,7 +149,7 @@ export default function Routines({
                     onSearch={controls.onSearch}
                     searchPlaceholder="Szukaj rutyn..."
                     sortOptions={
-                        state === RoutineState.Active
+                        state === ActivityType.Active
                             ? [
                                   {
                                       value: SortValue.EarliestDate,
@@ -180,9 +180,9 @@ export default function Routines({
                     locale={{
                         emptyText: stateRoutines.length
                             ? 'Brak rutyn pasujących do filtrów'
-                            : state === RoutineState.Active
+                            : state === ActivityType.Active
                               ? 'Nie masz aktywnych rutyn. Dodaj rutynę lub wznów wstrzymaną.'
-                              : state === RoutineState.Paused
+                              : state === ActivityType.Paused
                                 ? 'Brak wstrzymanych rutyn.'
                                 : 'Archiwum jest puste.',
                     }}

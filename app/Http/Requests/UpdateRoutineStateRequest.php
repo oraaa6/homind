@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\RoutineState;
+use App\Enums\ActivityType;
 use Illuminate\Validation\Rule;
 
 class UpdateRoutineStateRequest extends RoutineMutationRequest
@@ -10,6 +10,16 @@ class UpdateRoutineStateRequest extends RoutineMutationRequest
     /** @return array<string, array<mixed>> */
     public function rules(): array
     {
-        return [...parent::rules(), 'state' => ['required', Rule::enum(RoutineState::class)]];
+        return [
+            ...parent::rules(),
+            'state' => [
+                'required',
+                Rule::enum(ActivityType::class)->only([
+                    ActivityType::Active,
+                    ActivityType::Paused,
+                    ActivityType::Archived,
+                ])
+            ]
+        ];
     }
 }

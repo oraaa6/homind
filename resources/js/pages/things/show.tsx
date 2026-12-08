@@ -1,12 +1,13 @@
 import {
-    DeleteOutlined,
-    EnvironmentOutlined,
-    EditOutlined,
     CheckOutlined,
+    DeleteOutlined,
+    EditOutlined,
+    EnvironmentOutlined,
 } from '@ant-design/icons';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Form, InputNumber, Modal, Popconfirm, message } from 'antd';
+import { Form, InputNumber, Popconfirm, message } from 'antd';
 import { useState } from 'react';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import LinkedDocumentsSection from '@/components/documents/linked-documents-section';
 import Heading from '@/components/heading';
@@ -16,7 +17,8 @@ import SurfaceBox from '@/components/surface-box';
 import ChangeLocationModal from '@/components/things/change-location-modal';
 import LocationCard from '@/components/things/location-card';
 import LocationHistory from '@/components/things/location-history';
-import type { DocumentOption } from '@/pages/documents/types';
+import { DocumentTargetType  } from '@/pages/documents/types';
+import type {DocumentOption} from '@/pages/documents/types';
 import { things } from '@/routes';
 import { destroy as destroyThing } from '@/routes/things';
 import { update as updateThingQuantity } from '@/routes/things/quantity';
@@ -67,11 +69,11 @@ export default function ShowThing({
             <div className="flex min-w-0 flex-col gap-5 lg:gap-7">
                 <LocationCard item={item} details={details} />
                 <LinkedDocumentsSection
-                    kind="thing"
+                    kind={DocumentTargetType.Thing}
                     id={item.id}
                     documents={documents}
                     editableTarget={{
-                        kind: 'thing',
+                        kind: DocumentTargetType.Thing,
                         id: item.id,
                         householdId: item.householdId,
                         name: item.name,
@@ -156,16 +158,12 @@ export default function ShowThing({
                     historyHasMore={historyHasMore}
                 />
             </div>
-            <Modal
-                title={
-                    <div>
-                        <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                            Zmień ilość
-                        </h2>
-                        <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                            Przedmiot: <strong>{item.name}</strong> (#{item.id})
-                        </p>
-                    </div>
+            <AppModal
+                title="Zmień ilość"
+                subtitle={
+                    <>
+                        Przedmiot: <strong>{item.name}</strong> (#{item.id})
+                    </>
                 }
                 open={quantityModalOpen}
                 onCancel={() => {
@@ -245,7 +243,7 @@ export default function ShowThing({
                         />
                     </Form.Item>
                 </Form>
-            </Modal>
+            </AppModal>
             {locationModalOpen && (
                 <ChangeLocationModal
                     item={item}

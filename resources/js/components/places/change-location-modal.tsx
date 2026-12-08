@@ -1,15 +1,11 @@
 import { CheckOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { useForm } from '@inertiajs/react';
-import { Form, Input, Modal, Select } from 'antd';
+import { Form, Input, Select } from 'antd';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import SurfaceBox from '@/components/surface-box';
-import type { Place } from '@/pages/places/types';
+import type { Place, RoomOption } from '@/pages/places/types';
 import { update as updatePlace } from '@/routes/places';
-
-type RoomOption = {
-    id: number;
-    name: string;
-};
 
 export default function ChangePlaceLocationModal({
     place,
@@ -35,21 +31,13 @@ export default function ChangePlaceLocationModal({
     };
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={720}
             onCancel={onClose}
-            title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        Zmień lokalizację
-                    </h2>
-                    <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                        {place.name} · {place.id}
-                    </p>
-                </div>
-            }
+            title="Zmień lokalizację"
+            subtitle={`${place.name} · ${place.id}`}
             footer={
                 <div className="flex flex-wrap justify-end gap-2">
                     <Button
@@ -122,6 +110,6 @@ export default function ChangePlaceLocationModal({
                     />
                 </Form.Item>
             </Form>
-        </Modal>
+        </AppModal>
     );
 }

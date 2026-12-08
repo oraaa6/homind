@@ -4,15 +4,16 @@ import {
     ForwardOutlined,
 } from '@ant-design/icons';
 import { useForm } from '@inertiajs/react';
-import { Alert, DatePicker, Form, Input, message, Modal } from 'antd';
+import { Alert, DatePicker, Form, Input, message } from 'antd';
 import dayjs from 'dayjs';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import SurfaceBox from '@/components/surface-box';
 import { useFormValidation } from '@/hooks/use-form-validation';
 import type {
     Routine,
-    RoutineAction,
     RoutineActionFormData,
+    RoutineTermAction,
 } from '@/pages/routines/types';
 import {
     formatRoutineDate,
@@ -22,19 +23,18 @@ import {
     validateRoutineAction,
 } from '@/pages/routines/utils';
 import { store } from '@/routes/routines/actions';
+import { ActivityType } from '@/types/activity';
 
-export default function RoutineActionModal({
-    routine,
-    type,
-    onClose,
-}: {
+type Props = {
     routine: Routine;
-    type: RoutineAction;
+    type: RoutineTermAction;
     onClose: () => void;
-}) {
-    const skipped = type === 'skipped';
+};
+
+export default function RoutineActionModal({ routine, type, onClose }: Props) {
+    const skipped = type === ActivityType.Skipped;
     const form = useForm<
-        RoutineActionFormData & { type: RoutineAction; version: number }
+        RoutineActionFormData & { type: RoutineTermAction; version: number }
     >({
         type,
         version: routine.version,
@@ -42,6 +42,7 @@ export default function RoutineActionModal({
         actionAt: dayjs().format('YYYY-MM-DD'),
         notes: '',
     });
+
     const getErrors = (data: RoutineActionFormData) =>
         validateRoutineAction(data, type, routine);
 
@@ -83,22 +84,16 @@ export default function RoutineActionModal({
     };
 
     return (
-        <Modal
+        <AppModal
             open
             centered
             width={720}
             onCancel={onClose}
-            title={
-                <div>
-                    <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">
-                        {skipped
-                            ? 'Pomiń ten termin'
-                            : 'Oznacz rutynę jako wykonaną'}
-                    </h2>
-                    <p className="mt-2 text-sm font-normal text-(--button-text) sm:text-base">
-                        Rutyna: <strong>{routine.name}</strong>
-                    </p>
-                </div>
+            title={skipped ? 'Pomiń ten termin' : 'Oznacz rutynę jako wykonaną'}
+            subtitle={
+                <>
+                    Rutyna: <strong>{routine.name}</strong>
+                </>
             }
             footer={
                 <div className="flex flex-wrap justify-end gap-2">
@@ -218,6 +213,6 @@ export default function RoutineActionModal({
                     </p>
                 )}
             </Form>
-        </Modal>
+        </AppModal>
     );
 }

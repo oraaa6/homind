@@ -1,16 +1,4 @@
-import { PlusOutlined } from '@ant-design/icons';
-import { useForm } from '@inertiajs/react';
-import {
-    Checkbox,
-    Form,
-    Input,
-    InputNumber,
-    message,
-    Modal,
-    Select,
-    Tag,
-} from 'antd';
-import { useState } from 'react';
+import AppModal from '@/components/app-modal';
 import Button from '@/components/Button';
 import SectionCard from '@/components/section-card';
 import type {
@@ -19,6 +7,10 @@ import type {
     ThingUnitOption,
 } from '@/pages/things/types';
 import { store as storeCategory } from '@/routes/categories';
+import { PlusOutlined } from '@ant-design/icons';
+import { useForm } from '@inertiajs/react';
+import { Checkbox, Form, Input, InputNumber, message, Select, Tag } from 'antd';
+import { useState } from 'react';
 
 export default function BasicInformationStep({
     form,
@@ -192,12 +184,8 @@ export default function BasicInformationStep({
                 </div>
             </SectionCard>
 
-            <Modal
-                title={
-                    <span className="text-xl font-semibold sm:text-2xl">
-                        Nowa kategoria
-                    </span>
-                }
+            <AppModal
+                title="Nowa kategoria"
                 open={categoryModalOpen}
                 onOk={addCategory}
                 okText="Dodaj"
@@ -243,7 +231,7 @@ export default function BasicInformationStep({
                         </p>
                     )}
                 </div>
-            </Modal>
+            </AppModal>
         </>
     );
 }

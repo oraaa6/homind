@@ -1,25 +1,21 @@
 import { AppstoreOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { Alert, Form, Input, Select } from 'antd';
 import SectionCard from '@/components/section-card';
-import type { PlaceFormState } from '@/pages/places/types';
+import type { PlaceFormState, RoomOption } from '@/pages/places/types';
+import type { Household } from '@/types/household';
 import { PlaceType } from '@/types/place';
 
-type HouseholdOption = { id: number; name: string };
-export type RoomOption = {
-    id: number;
-    household_id: number;
-    name: string;
+type Props = {
+    form: PlaceFormState;
+    households: Household[];
+    rooms: RoomOption[];
 };
 
 export default function BasicInformationStep({
     form,
     households,
     rooms,
-}: {
-    form: PlaceFormState;
-    households: HouseholdOption[];
-    rooms: RoomOption[];
-}) {
+}: Props) {
     const isRoom = form.data.kind === PlaceType.Room;
     const roomOptions = rooms
         .filter((room) => room.household_id === form.data.household_id)

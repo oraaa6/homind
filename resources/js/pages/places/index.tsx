@@ -12,13 +12,11 @@ import { add as addPlace, show as showPlace } from '@/routes/places';
 import { PlaceType } from '@/types/place';
 import type { Place } from './types';
 
-export default function Places({
-    places: placesData,
-    totalThings,
-}: {
+type Props = {
     places: Place[];
     totalThings: number;
-}) {
+};
+export default function Places({ places: placesData, totalThings }: Props) {
     const controls = useListControls({
         items: placesData,
         getFilterValue: (place) => place.kind,

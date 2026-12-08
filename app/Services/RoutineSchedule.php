@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Enums\RoutineAction;
+use App\Enums\ActivityType;
 use App\Enums\RoutineIntervalUnit;
 use App\Enums\RoutineScheduleType;
 use Carbon\CarbonImmutable;
@@ -97,16 +97,16 @@ class RoutineSchedule
     }
 
     /** @param array{schedule_type: string, interval_count: int, interval_unit: string, weekdays: list<int>} $schedule */
-    public function afterAction(array $schedule, string $startsAt, string $scheduledFor, string $actionAt, RoutineAction $type, string $today): string
+    public function afterAction(array $schedule, string $startsAt, string $scheduledFor, string $actionAt, ActivityType $type, string $today): string
     {
-        if (! $type->isTerm()) {
+        if (!$type->isRoutineTerm()) {
             throw new InvalidArgumentException('Zmiana stanu rutyny nie rozlicza terminu.');
         }
 
         $notBefore = max($startsAt, $today, CarbonImmutable::parse($scheduledFor)->addDay()->toDateString());
 
         return $this->nextDate(
-            $type === RoutineAction::Completed ? $actionAt : $scheduledFor,
+            $type === ActivityType::Completed ? $actionAt : $scheduledFor,
             $schedule,
             $notBefore,
         );
@@ -121,7 +121,7 @@ class RoutineSchedule
         $resolved = array_flip($resolvedDates);
         $count = 0;
         for ($date = $nextDueAt; $date < $today; $date = $this->nextDate($date, $schedule, $date)) {
-            if (! isset($resolved[$date])) {
+            if (!isset($resolved[$date])) {
                 $count++;
             }
         }

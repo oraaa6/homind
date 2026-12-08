@@ -15,10 +15,10 @@ import {
     routineWeekdayOptions,
 } from '@/constants/routine-schedule';
 import { formatDate } from '@/lib/utils';
+import { ActivityType } from '@/types/activity';
 import type { Household } from '@/types/household';
 import type {
     Routine,
-    RoutineAction,
     RoutineActionFormData,
     RoutineActionInput,
     RoutineFormData,
@@ -26,19 +26,20 @@ import type {
     RoutineInput,
     RoutineSchedule,
     RoutineScheduleChanges,
+    RoutineTermAction,
     routineStatusColors,
 } from './types';
-import { RoutineState, RoutineStatus } from './types';
+import { RoutineStatus } from './types';
 
 export function getRoutineStatus(
     routine: Pick<Routine, 'state' | 'nextDueAt'>,
     now = dayjs(),
 ): keyof typeof routineStatusColors {
-    if (routine.state === RoutineState.Paused) {
+    if (routine.state === ActivityType.Paused) {
         return RoutineStatus.Paused;
     }
 
-    if (routine.state === RoutineState.Archived) {
+    if (routine.state === ActivityType.Archived) {
         return RoutineStatus.Archived;
     }
 
@@ -123,7 +124,9 @@ export function getNextRoutineActionDate(
     const notBefore = afterResolvedDate > today ? afterResolvedDate : today;
 
     let nextDueAt = getNextRoutineDate(
-        input.type === 'completed' ? input.actionAt : input.scheduledFor,
+        input.type === ActivityType.Completed
+            ? input.actionAt
+            : input.scheduledFor,
         routine,
         routine.startsAt > notBefore ? routine.startsAt : notBefore,
     );
@@ -136,7 +139,7 @@ export function getNextRoutineActionDate(
 }
 
 export function getRoutineMissedTermsCount(routine: Routine, now = dayjs()) {
-    if (routine.state !== RoutineState.Active) {
+    if (routine.state !== ActivityType.Active) {
         return 0;
     }
 
@@ -180,13 +183,13 @@ export function isRoutineActionDateDisabled(date: Dayjs, routine?: Routine) {
 
 export function validateRoutineAction(
     data: RoutineActionFormData,
-    type: RoutineAction,
+    type: RoutineTermAction,
     routine?: Routine,
 ): FormDataErrors<RoutineActionFormData> {
     const errors: FormDataErrors<RoutineActionFormData> = {};
 
     if (
-        type === 'completed' &&
+        type === ActivityType.Completed &&
         (!data.actionAt ||
             !dayjs(data.actionAt).isValid() ||
             isRoutineActionDateDisabled(dayjs(data.actionAt)))
@@ -194,7 +197,7 @@ export function validateRoutineAction(
         errors.actionAt =
             'Wybierz prawidłową datę, nie późniejszą niż dzisiaj.';
     } else if (
-        type === 'completed' &&
+        type === ActivityType.Completed &&
         isRoutineActionDateDisabled(dayjs(data.actionAt), routine)
     ) {
         errors.actionAt =
@@ -236,7 +239,10 @@ export const formatRoutineDate = (value: string | null | undefined) =>
 
 export function getLastRoutineCompletion(routine: Routine) {
     return routine.history
-        .filter((entry) => entry.type === 'completed' && !entry.cancelledAt)
+        .filter(
+            (entry) =>
+                entry.type === ActivityType.Completed && !entry.cancelledAt,
+        )
         .sort((a, b) => b.actionAt.localeCompare(a.actionAt))[0];
 }
 
@@ -264,7 +270,10 @@ export function canRescheduleRoutineStart(routine: Routine) {
 }
 
 export function isRoutineTermEntry(entry: RoutineHistoryEntry) {
-    return entry.type === 'completed' || entry.type === 'skipped';
+    return (
+        entry.type === ActivityType.Completed ||
+        entry.type === ActivityType.Skipped
+    );
 }
 
 export function getRoutineEditedNextDueAt(
@@ -526,7 +535,7 @@ export function getRoutineStatistics(
 ) {
     const today = dayjs().startOf('day');
     const activeRoutines = routines.filter(
-        (routine) => routine.state === RoutineState.Active,
+        (routine) => routine.state === ActivityType.Active,
     );
 
     return [
