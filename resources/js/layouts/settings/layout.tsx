@@ -7,7 +7,7 @@ import { getUrlPathname } from '@/lib/utils';
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { url } = usePage();
     const isHouseholdSettings = getUrlPathname(url).startsWith(
-        '/settings/households/',
+        '/settings/households',
     );
 
     return (

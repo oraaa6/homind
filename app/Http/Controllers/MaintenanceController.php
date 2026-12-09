@@ -12,6 +12,7 @@ use App\Services\DocumentAssignments;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -102,7 +103,7 @@ class MaintenanceController extends Controller
             'services' => $device->maintenanceServices
                 ->map(fn (MaintenanceService $service) => $this->formatService($service))
                 ->values(),
-            'documents' => $assignments->options($request),
+            'documents' => $assignments->options($request, $device->place->household_id),
         ]);
     }
 
@@ -190,10 +191,7 @@ class MaintenanceController extends Controller
     {
         return Thing::query()
             ->where('requires_maintenance', true)
-            ->whereHas('place', fn ($query) => $query->whereIn(
-                'household_id',
-                $request->user()->households()->select('households.id'),
-            ));
+            ->whereHas('place', fn ($query) => $query->where('household_id', ActiveHousehold::id($request)));
     }
 
     private function accessibleServicesQuery(Request $request): Builder
@@ -206,10 +204,7 @@ class MaintenanceController extends Controller
     {
         return $query
             ->where('requires_maintenance', true)
-            ->whereHas('place', fn ($placeQuery) => $placeQuery->whereIn(
-                'household_id',
-                $request->user()->households()->select('households.id'),
-            ));
+            ->whereHas('place', fn ($placeQuery) => $placeQuery->where('household_id', ActiveHousehold::id($request)));
     }
 
     /** @return array<string, bool|int|string|null> */

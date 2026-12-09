@@ -2,18 +2,16 @@ import { Head, router, usePage } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import SupplyForm from '@/components/supplies/supply-form';
 import useSupplies from '@/hooks/use-supplies';
-import { getUrlSearchParam } from '@/lib/utils';
 import { supplies } from '@/routes';
 import { add, show } from '@/routes/supplies';
 import type { Supply } from './types';
 
 export default function AddSupply({ product }: { product: Supply | null }) {
     const { products, shoppingItems, households } = useSupplies();
-    const { url } = usePage();
-    const requestedHouseholdId = Number(getUrlSearchParam(url, 'household'));
-    const initialHouseholdId = households.find(
-        (household) => household.id === requestedHouseholdId,
-    )?.id;
+    const { activeHouseholdId } = usePage<{
+        activeHouseholdId: number | null;
+    }>().props;
+    const initialHouseholdId = activeHouseholdId ?? undefined;
 
     const returnUrl = product
         ? show(product.id).url

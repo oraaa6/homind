@@ -7,6 +7,7 @@ use App\Models\ExpenseCategory;
 use App\Models\Household;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -68,6 +69,7 @@ class ExpenseController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatedData($request);
+        ActiveHousehold::ensure($request, (int) $data['householdId']);
         $household = $request->user()->households()->whereKey($data['householdId'])->firstOrFail();
 
         DB::transaction(function () use ($household, $data): void {
@@ -102,12 +104,13 @@ class ExpenseController extends Controller
 
     private function currentHousehold(Request $request): ?Household
     {
-        return $request->user()->households()->orderBy('households.name')->first();
+        return ActiveHousehold::get($request);
     }
 
     private function ensureAccess(Request $request, Expense $expense): void
     {
         abort_unless($request->user()->households()->whereKey($expense->household_id)->exists(), 404);
+        ActiveHousehold::ensure($request, $expense->household_id);
     }
 
     /** @return array<int, array<string, mixed>> */

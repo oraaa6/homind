@@ -100,6 +100,7 @@ export default function Routines({
                         children: 'Dodaj rutynę',
                         icon: <PlusOutlined />,
                         onClick: () => router.visit(add().url),
+                        disabled: households.length === 0,
                     }}
                 />
                 <Statistics items={getRoutineStatistics(routines)} />

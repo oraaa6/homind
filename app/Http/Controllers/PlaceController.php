@@ -12,6 +12,7 @@ use App\Services\ActivityLogger;
 use App\Services\ActivityLogPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -21,7 +22,7 @@ class PlaceController extends Controller
 {
     public function index(Request $request): Response
     {
-        $households = $request->user()->households()
+        $households = $request->user()->households()->whereKey(ActiveHousehold::id($request))
             ->with(['places' => fn ($query) => $query
                 ->with('parent')
                 ->withCount('things')])
@@ -52,9 +53,13 @@ class PlaceController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): Response|RedirectResponse
     {
-        $households = $request->user()->households()
+        if (ActiveHousehold::id($request) === null) {
+            return to_route('households.index');
+        }
+
+        $households = $request->user()->households()->whereKey(ActiveHousehold::id($request))
             ->with(['places' => fn ($query) => $query
                 ->where('kind', 'room')
                 ->orderBy('name')])
@@ -78,6 +83,7 @@ class PlaceController extends Controller
     {
         $validated = $request->validated();
 
+        ActiveHousehold::ensure($request, (int) $validated['household_id']);
         $household = $request->user()->households()->findOrFail($validated['household_id']);
         $parent = isset($validated['parent_id'])
             ? $household->places()->find($validated['parent_id'])
@@ -117,6 +123,7 @@ class PlaceController extends Controller
         abort_unless(ctype_digit($element), 404);
         $place = Place::with(['household', 'parent'])->findOrFail($element);
         Gate::authorize('view', $place->household);
+        ActiveHousehold::ensure($request, $place->household_id);
 
         $path = $place->kind === 'room' || $place->identifier === null
             ? route('places.show', $place->id, false)
@@ -232,6 +239,7 @@ class PlaceController extends Controller
 
         $place = Place::with('household')->findOrFail($element);
         Gate::authorize('update', $place->household);
+        ActiveHousehold::ensure($request, $place->household_id);
         abort_if($place->kind === 'room', 404);
 
         $prefix = match ($place->kind) {
@@ -284,6 +292,7 @@ class PlaceController extends Controller
 
         $place = Place::with('household')->findOrFail($element);
         Gate::authorize('view', $place->household);
+        ActiveHousehold::ensure($request, $place->household_id);
 
         abort_if(
             $place->kind === 'room'
@@ -303,6 +312,7 @@ class PlaceController extends Controller
 
         $place = Place::with('household')->findOrFail($element);
         Gate::authorize('update', $place->household);
+        ActiveHousehold::ensure($request, $place->household_id);
         $validated = $request->validated();
         $oldParent = $place->parent;
         $oldPlacement = $place->placement;
@@ -357,6 +367,7 @@ class PlaceController extends Controller
 
         $place = Place::with('household')->findOrFail($element);
         Gate::authorize('update', $place->household);
+        ActiveHousehold::ensure($request, $place->household_id);
 
         if ($place->children()->exists() || $place->things()->exists()) {
             return back()->withErrors([

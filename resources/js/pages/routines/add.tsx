@@ -18,12 +18,18 @@ import {
 } from './utils';
 
 export default function AddRoutine({ routine }: { routine: Routine | null }) {
-    const { households = [] } = usePage<{
+    const { households = [], activeHouseholdId } = usePage<{
         households: Household[];
+        activeHouseholdId: number | null;
     }>().props;
     const returnUrl = routine ? show(routine.id).url : routinesRoute().url;
     const form = useForm<RoutineFormData>(
-        getRoutineFormInitialValues(routine ?? undefined, households),
+        getRoutineFormInitialValues(
+            routine ?? undefined,
+            households.filter(
+                (household) => household.id === activeHouseholdId,
+            ),
+        ),
     );
     const validate = useFormValidation(form, (data) =>
         validateRoutine(data, households, routine ?? undefined),

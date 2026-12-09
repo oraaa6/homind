@@ -1,5 +1,5 @@
 import { EnvironmentOutlined, PlusOutlined } from '@ant-design/icons';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Tag } from 'antd';
 import Button from '@/components/Button';
 import Filters from '@/components/filters';
@@ -19,6 +19,9 @@ export default function Things({
     categories: ThingCategoryOption[];
     things: Thing[];
 }) {
+    const { activeHouseholdId } = usePage<{
+        activeHouseholdId: number | null;
+    }>().props;
     const controls = useListControls({
         items,
         getFilterValue: (item) => item.category,
@@ -125,6 +128,7 @@ export default function Things({
                         children: 'Dodaj przedmiot',
                         icon: <PlusOutlined />,
                         onClick: () => router.visit(addThing().url),
+                        disabled: !activeHouseholdId,
                     }}
                 />
                 <Statistics items={statistics} />

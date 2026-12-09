@@ -1,14 +1,12 @@
 import {
     CarOutlined,
-    CheckOutlined,
     ClockCircleOutlined,
-    EditOutlined,
     FileProtectOutlined,
     MedicineBoxOutlined,
     ToolOutlined,
     WarningOutlined,
 } from '@ant-design/icons';
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { Button, Card, Segmented, Space, Typography } from 'antd';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
@@ -25,8 +23,8 @@ type TodoItem = {
     title: string;
     category: TodoCategory;
     dueLabel: string;
-    actionLabel: string;
-    secondaryActionLabel?: string;
+    status: TodoSectionStatus;
+    url: string;
 };
 
 type TodoSection = {
@@ -40,61 +38,6 @@ const filters: TodoFilter[] = [
     'Rutyny',
     'Dokumenty',
     'Samochody',
-];
-
-const todoSections: TodoSection[] = [
-    {
-        status: 'overdue',
-        items: [
-            {
-                title: 'Przegląd dentystyczny',
-                category: 'Rutyny',
-                dueLabel: '3 dni temu',
-                actionLabel: 'Zrobione',
-                secondaryActionLabel: 'Edytuj',
-            },
-        ],
-    },
-    {
-        status: 'today',
-        items: [
-            {
-                title: 'Filtr wody (Wymiana)',
-                category: 'Utrzymanie',
-                dueLabel: 'Dzisiaj',
-                actionLabel: 'Zrobione',
-                secondaryActionLabel: 'Szczegóły',
-            },
-        ],
-    },
-    {
-        status: 'thisWeek',
-        items: [
-            {
-                title: 'Przegląd piecyka',
-                category: 'Utrzymanie',
-                dueLabel: 'Czwartek, 12:00',
-                actionLabel: 'Zaplanuj',
-            },
-            {
-                title: 'Gwarancja MacBooka',
-                category: 'Dokumenty',
-                dueLabel: 'Koniec: Niedziela',
-                actionLabel: 'Przejrzyj',
-            },
-        ],
-    },
-    {
-        status: 'later',
-        items: [
-            {
-                title: 'Ubezpieczenie Toyota',
-                category: 'Samochody',
-                dueLabel: 'Za 14 dni',
-                actionLabel: 'Przejrzyj',
-            },
-        ],
-    },
 ];
 
 const sectionTitle: Record<TodoSectionStatus, string> = {
@@ -210,35 +153,13 @@ function TodoMeta({
 }
 
 function TodoActions({ item }: { item: TodoItem }) {
-    const isDoneAction = item.actionLabel === 'Zrobione';
-
     return (
-        <Space size={12} wrap className="justify-end">
-            {item.secondaryActionLabel && (
-                <Button
-                    icon={
-                        item.secondaryActionLabel === 'Edytuj' ? (
-                            <EditOutlined />
-                        ) : undefined
-                    }
-                    className="h-9! border-0! bg-todo-action-bg! px-4! text-sm! font-bold! text-primary! shadow-none!"
-                >
-                    {item.secondaryActionLabel}
-                </Button>
-            )}
-            <Button
-                type={isDoneAction ? 'primary' : 'default'}
-                icon={isDoneAction ? <CheckOutlined /> : undefined}
-                className={clsx(
-                    'h-9! min-w-28 text-sm! font-bold! shadow-none!',
-                    isDoneAction
-                        ? 'bg-primary! text-white!'
-                        : 'border-border! bg-todo-action-bg! text-primary!',
-                )}
-            >
-                {item.actionLabel}
-            </Button>
-        </Space>
+        <Button
+            className="h-9! min-w-28 text-sm! font-bold!"
+            onClick={() => router.visit(item.url)}
+        >
+            Szczegóły
+        </Button>
     );
 }
 
@@ -308,24 +229,26 @@ function TodoSection({ section }: { section: TodoSection }) {
     );
 }
 
-export default function ToDo() {
+export default function ToDo({ items }: { items: TodoItem[] }) {
+    const todoSections: TodoSection[] = (
+        ['overdue', 'today', 'thisWeek', 'later'] as const
+    ).map((status) => ({
+        status,
+        items: items.filter((item) => item.status === status),
+    }));
     const [activeFilter, setActiveFilter] = useState<TodoFilter>('Wszystko');
 
-    const filteredSections = useMemo(
-        () =>
-            todoSections
-                .map((section) => ({
-                    ...section,
-                    items:
-                        activeFilter === 'Wszystko'
-                            ? section.items
-                            : section.items.filter(
-                                  (item) => item.category === activeFilter,
-                              ),
-                }))
-                .filter((section) => section.items.length > 0),
-        [activeFilter],
-    );
+    const filteredSections = todoSections
+        .map((section) => ({
+            ...section,
+            items:
+                activeFilter === 'Wszystko'
+                    ? section.items
+                    : section.items.filter(
+                          (item) => item.category === activeFilter,
+                      ),
+        }))
+        .filter((section) => section.items.length > 0);
 
     return (
         <>
@@ -342,6 +265,11 @@ export default function ToDo() {
                 />
 
                 <div className="mt-10 grid gap-11">
+                    {filteredSections.length === 0 && (
+                        <p className="text-secondary">
+                            Brak nadchodzących terminów.
+                        </p>
+                    )}
                     {filteredSections.map((section) => (
                         <TodoSection key={section.status} section={section} />
                     ))}

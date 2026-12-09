@@ -1,6 +1,6 @@
 import { PlusOutlined, ShoppingCartOutlined } from '@ant-design/icons';
 import { Head, router, usePage } from '@inertiajs/react';
-import { Badge, Select, Tabs, Tag, message } from 'antd';
+import { Badge, Tabs, Tag, message } from 'antd';
 import { useState } from 'react';
 import Button from '@/components/Button';
 import Filters from '@/components/filters';
@@ -16,7 +16,7 @@ import {
 } from '@/constants/supply-categories';
 import useListControls, { SortValue } from '@/hooks/use-list-controls';
 import useSupplies from '@/hooks/use-supplies';
-import { formatNumber, getUrlSearchParam } from '@/lib/utils';
+import { formatNumber } from '@/lib/utils';
 import { supplies as suppliesRoute } from '@/routes';
 import { destroy as destroyShoppingItem } from '@/routes/shopping-items';
 import { store as storeMissingShoppingItems } from '@/routes/shopping-items/missing';
@@ -43,19 +43,10 @@ export default function Supplies() {
         purchaseHistory: allPurchaseHistory,
         households,
     } = useSupplies();
-    const { url } = usePage();
-    const requestedHouseholdId = Number(getUrlSearchParam(url, 'household'));
-    const [selectedHouseholdId, setSelectedHouseholdId] = useState(
-        households.find((household) => household.id === requestedHouseholdId)
-            ?.id ??
-            households[0]?.id ??
-            0,
-    );
-    const householdId = households.some(
-        (household) => household.id === selectedHouseholdId,
-    )
-        ? selectedHouseholdId
-        : (households[0]?.id ?? 0);
+    const { activeHouseholdId } = usePage<{
+        activeHouseholdId: number | null;
+    }>().props;
+    const householdId = activeHouseholdId ?? 0;
     const products = allProducts.filter(
         (product) => product.householdId === householdId,
     );
@@ -202,31 +193,6 @@ export default function Supplies() {
                         onClick: addMissingProducts,
                     }}
                 />
-                {households.length > 1 && (
-                    <div className="flex flex-col gap-2 sm:max-w-sm">
-                        <label
-                            htmlFor="supplies-household"
-                            className="text-sm font-medium"
-                        >
-                            Dom
-                        </label>
-                        <Select
-                            id="supplies-household"
-                            size="large"
-                            value={householdId}
-                            options={households.map((household) => ({
-                                value: household.id,
-                                label: household.name,
-                            }))}
-                            onChange={(value) => {
-                                setSelectedHouseholdId(value);
-                                setShoppingForm(null);
-                                setQuantitySupply(null);
-                                controls.pagination.onChange(1);
-                            }}
-                        />
-                    </div>
-                )}
                 <Statistics
                     items={[
                         {
@@ -343,7 +309,6 @@ export default function Supplies() {
                     supplies={allProducts}
                     households={households}
                     householdId={householdId}
-                    onSaved={setSelectedHouseholdId}
                     onClose={() => setShoppingForm(null)}
                 />
             )}

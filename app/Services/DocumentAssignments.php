@@ -5,16 +5,17 @@ namespace App\Services;
 use App\Models\Car;
 use App\Models\Document;
 use App\Models\Thing;
+use App\Support\ActiveHousehold;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class DocumentAssignments
 {
     /** @return list<array<string, mixed>> */
-    public function options(Request $request): array
+    public function options(Request $request, ?int $householdId = null): array
     {
         return array_values(Document::query()
-            ->whereIn('household_id', $request->user()->households()->select('households.id'))
+            ->where('household_id', $householdId ?? ActiveHousehold::id($request))
             ->with(['cars', 'things.place'])
             ->orderBy('name')
             ->get()
@@ -31,13 +32,13 @@ class DocumentAssignments
     /** @return list<array<string, mixed>> */
     public function targets(Request $request): array
     {
-        $cars = Car::query()->where('user_id', $request->user()->id)->orderBy('name')->get()
+        $cars = Car::query()->where('household_id', ActiveHousehold::id($request) ?? 0)->orderBy('name')->get()
             ->map(fn (Car $car) => [
                 'kind' => 'car', 'id' => (string) $car->id, 'name' => $car->name,
                 'householdId' => $car->household_id, 'device' => false,
             ]);
         $things = Thing::query()->whereHas('place', fn ($query) => $query->whereIn(
-            'household_id', $request->user()->households()->select('households.id'),
+            'household_id', array_filter([ActiveHousehold::id($request)]),
         ))->with('place')->orderBy('name')->get()
             ->map(fn (Thing $thing) => [
                 'kind' => 'thing', 'id' => (string) $thing->id, 'name' => $thing->name,
@@ -81,8 +82,7 @@ class DocumentAssignments
         }
         $cars = array_values(array_unique($cars));
         $things = array_values(array_unique($things));
-        $ownedCarIds = Car::query()->where('user_id', $request->user()->id)
-            ->where('household_id', $householdId)->whereKey($cars)->pluck('id')->all();
+        $ownedCarIds = Car::query()->where('household_id', $householdId)->whereKey($cars)->pluck('id')->all();
         $currentCarIds = $document?->household_id === $householdId
             ? $document->cars->whereNull('household_id')->pluck('id')->all()
             : [];

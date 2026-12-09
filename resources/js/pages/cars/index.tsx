@@ -1,5 +1,5 @@
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Alert, Tag } from 'antd';
 import Button from '@/components/Button';
 import Heading from '@/components/heading';
@@ -14,6 +14,9 @@ type Props = {
     cars: Car[];
 };
 export default function Cars({ cars: items }: Props) {
+    const { activeHouseholdId } = usePage<{
+        activeHouseholdId: number | null;
+    }>().props;
     const notices = items
         .flatMap(getCarDeadlineNotices)
         .sort((a, b) => Number(b.overdue) - Number(a.overdue));
@@ -83,6 +86,7 @@ export default function Cars({ cars: items }: Props) {
                         children: 'Dodaj samochód',
                         icon: <PlusOutlined />,
                         onClick: () => router.visit(add().url),
+                        disabled: !activeHouseholdId,
                     }}
                 />
                 {notices.length > 0 && (

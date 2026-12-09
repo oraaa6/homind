@@ -1,10 +1,12 @@
+import clsx from 'clsx';
 import type { ReactNode } from 'react';
 
 type Props = {
     children: ReactNode;
+    wide?: boolean;
 };
 
-export default function AuthLayout({ children }: Props) {
+export default function AuthLayout({ children, wide = false }: Props) {
     return (
         <div className="min-h-svh bg-background">
             <div className="mx-auto grid min-h-svh w-full max-w-[1980px] md:grid-cols-2">
@@ -28,7 +30,12 @@ export default function AuthLayout({ children }: Props) {
                     </div>
                 </div>
                 <div className="flex items-center justify-center p-6 md:p-10">
-                    <div className="h-full w-full max-w-sm md:h-auto">
+                    <div
+                        className={clsx(
+                            'h-full w-full md:h-auto',
+                            wide ? 'max-w-xl' : 'max-w-sm',
+                        )}
+                    >
                         <img
                             src="/icons/homind-logo.svg"
                             className="mb-12 max-w-48 lg:mb-24 lg:max-w-64"

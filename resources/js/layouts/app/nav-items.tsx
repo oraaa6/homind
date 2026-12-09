@@ -28,9 +28,8 @@ import {
     things,
     toDo,
 } from '@/routes';
-import { settings as householdSettings } from '@/routes/households';
+import { index as householdIndex } from '@/routes/households';
 import { edit as editProfile } from '@/routes/profile';
-import type { Household } from '@/types/household';
 
 export type NavItems = NonNullable<MenuProps['items']>;
 
@@ -122,26 +121,13 @@ export function getNavItems(): NavItems {
     ];
 }
 
-export function getBottomNavItems(households: Household[] = []): NavItems {
+export function getBottomNavItems(): NavItems {
     return [
-        ...(households.length
-            ? households.map((household) => ({
-                  key: householdSettings(household.id).url,
-                  icon: <HomeOutlined />,
-                  label: (
-                      <Link href={householdSettings(household.id)}>
-                          {households.length === 1 ? 'Dom' : household.name}
-                      </Link>
-                  ),
-              }))
-            : [
-                  {
-                      key: 'settings-household-required',
-                      icon: <HomeOutlined />,
-                      label: 'Dom',
-                      disabled: true,
-                  },
-              ]),
+        {
+            key: householdIndex.url(),
+            icon: <HomeOutlined />,
+            label: <Link href={householdIndex()}>Dom</Link>,
+        },
         {
             key: editProfile.url(),
             icon: <UserOutlined />,

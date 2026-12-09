@@ -14,11 +14,26 @@ class HouseholdPolicy
 
     public function update(User $user, Household $household): bool
     {
-        return $this->view($user, $household);
+        return $this->isOwner($user, $household);
+    }
+
+    public function delete(User $user, Household $household): bool
+    {
+        return $this->isOwner($user, $household);
     }
 
     public function manageMembers(User $user, Household $household): bool
     {
-        return $this->view($user, $household);
+        return $this->isOwner($user, $household);
+    }
+
+    public function leave(User $user, Household $household): bool
+    {
+        return $user->households()->whereKey($household->getKey())->wherePivot('role', 'member')->exists();
+    }
+
+    private function isOwner(User $user, Household $household): bool
+    {
+        return $user->households()->whereKey($household->getKey())->wherePivot('role', 'owner')->exists();
     }
 }

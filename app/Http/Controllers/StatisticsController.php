@@ -15,6 +15,7 @@ use App\Models\Supply;
 use App\Models\Thing;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,7 +24,7 @@ class StatisticsController extends Controller
 {
     public function index(Request $request): Response
     {
-        $household = $request->user()->households()->orderBy('households.name')->first();
+        $household = ActiveHousehold::get($request);
         $householdId = $household?->id;
         $today = CarbonImmutable::today('Europe/Warsaw');
         $start = $today->startOfMonth()->subMonths(11);
@@ -39,8 +40,7 @@ class StatisticsController extends Controller
         $things = Thing::query()->whereIn('place_id', $places->modelKeys())->with('category:id,name')->get();
         $services = MaintenanceService::query()->whereIn('thing_id', $things->modelKeys())->get();
         $documents = Document::query()->where('household_id', $householdId)->get();
-        $cars = Car::query()->where('user_id', $request->user()->id)
-            ->where('household_id', $householdId)->with('deadlines')->get();
+        $cars = Car::query()->where('household_id', $householdId ?? 0)->with('deadlines')->get();
         $supplies = Supply::query()->where('household_id', $householdId)->get();
         $activeRoutines = $routines->where('state', ActivityType::Active);
 

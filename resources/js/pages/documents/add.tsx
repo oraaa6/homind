@@ -3,8 +3,6 @@ import DocumentForm from '@/components/documents/document-form';
 import Heading from '@/components/heading';
 import { documents } from '@/routes';
 import { add, show } from '@/routes/documents';
-import type { Household } from '@/types/household';
-import { getSelectedDocumentHouseholdId } from './selected-household';
 import type {
     DocumentMaintenanceVisit,
     DocumentRecord,
@@ -21,8 +19,8 @@ export default function AddDocument({
     maintenanceVisits,
     targets,
 }: Props) {
-    const { auth, households = [] } = usePage<{
-        households: Household[];
+    const { activeHouseholdId } = usePage<{
+        activeHouseholdId: number | null;
     }>().props;
     const returnUrl = document ? show(document.id).url : documents().url;
 
@@ -43,10 +41,7 @@ export default function AddDocument({
                 document={document}
                 maintenanceVisits={maintenanceVisits}
                 targets={targets}
-                householdId={
-                    document?.householdId ??
-                    getSelectedDocumentHouseholdId(auth.user.id, households)
-                }
+                householdId={document?.householdId ?? activeHouseholdId ?? 0}
                 onCancel={() => router.visit(returnUrl)}
             />
         </>

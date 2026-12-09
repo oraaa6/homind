@@ -4,6 +4,7 @@ use App\Http\Controllers\CarController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentTargetController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\MaintenanceController;
@@ -12,10 +13,16 @@ use App\Http\Controllers\RoutineController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\SupplyController;
 use App\Http\Controllers\ThingController;
+use App\Http\Controllers\ToDoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+Route::get('email/verify/{id}/{hash}', EmailVerificationController::class)
+    ->middleware(['signed', 'throttle:verification'])
+    ->whereNumber('id')
+    ->name('verification.verify');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
@@ -24,7 +31,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('households', [HouseholdController::class, 'store'])->name('households.store');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
 
-    Route::inertia('to-do', 'to-do/index')->name('to-do');
+    Route::get('to-do', [ToDoController::class, 'index'])->name('to-do');
     Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses');
     Route::get('expenses/categories', [ExpenseController::class, 'categoriesPage'])->name('expenses.categories');
     Route::get('expenses/add', [ExpenseController::class, 'create'])->name('expenses.add');

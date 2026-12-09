@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -41,8 +42,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'activeHouseholdId' => fn () => $request->user() ? ActiveHousehold::id($request) : null,
             'households' => fn () => $request->user()
-                ? $request->user()->households()->orderBy('households.name')->get(['households.id', 'households.name'])
+                ? $request->user()->households()->whereKey(ActiveHousehold::id($request))->get(['households.id', 'households.name'])
                 : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

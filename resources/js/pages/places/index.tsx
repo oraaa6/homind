@@ -1,5 +1,5 @@
 import { EnvironmentOutlined, PlusOutlined } from '@ant-design/icons';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import Button from '@/components/Button';
 import Filters from '@/components/filters';
 import Heading from '@/components/heading';
@@ -17,6 +17,9 @@ type Props = {
     totalThings: number;
 };
 export default function Places({ places: placesData, totalThings }: Props) {
+    const { activeHouseholdId } = usePage<{
+        activeHouseholdId: number | null;
+    }>().props;
     const controls = useListControls({
         items: placesData,
         getFilterValue: (place) => place.kind,
@@ -123,6 +126,7 @@ export default function Places({ places: placesData, totalThings }: Props) {
                         children: 'Dodaj lokalizację',
                         icon: <PlusOutlined />,
                         onClick: () => router.visit(addPlace().url),
+                        disabled: !activeHouseholdId,
                     }}
                 />
                 <Statistics items={statistics} />

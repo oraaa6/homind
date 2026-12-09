@@ -17,6 +17,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -35,7 +36,7 @@ class RoutineController extends Controller
         $today = $this->schedule->today();
         $routines = Routine::query()
             ->select(['id', 'household_id', 'name', 'category', 'state', 'schedule_type', 'interval_count', 'interval_unit', 'weekdays', 'next_due_at', 'created_at'])
-            ->whereIn('household_id', $request->user()->households()->select('households.id'))
+            ->where('household_id', ActiveHousehold::id($request))
             ->withMax([
                 'history as last_completed_at' => fn(Builder $query) => $query
                     ->where('type', ActivityType::Completed->value)->whereNull('cancelled_at')
@@ -68,8 +69,12 @@ class RoutineController extends Controller
         return Inertia::render('routines/index', ['routines' => $items]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response|RedirectResponse
     {
+        if (ActiveHousehold::id($request) === null) {
+            return to_route('households.index');
+        }
+
         return Inertia::render('routines/add', ['routine' => null]);
     }
 
@@ -79,16 +84,18 @@ class RoutineController extends Controller
             ->toResponse($request)->setStatusCode(404);
     }
 
-    public function show(Routine $routine): Response
+    public function show(Request $request, Routine $routine): Response
     {
         Gate::authorize('view', $routine);
+        ActiveHousehold::ensure($request, $routine->household_id);
 
         return Inertia::render('routines/show', ['routine' => $this->present($routine->load('history'))]);
     }
 
-    public function edit(Routine $routine): Response
+    public function edit(Request $request, Routine $routine): Response
     {
         Gate::authorize('update', $routine);
+        ActiveHousehold::ensure($request, $routine->household_id);
 
         return Inertia::render('routines/add', ['routine' => $this->present($routine->load('history'))]);
     }
@@ -98,6 +105,7 @@ class RoutineController extends Controller
         $data = $request->routineData();
         $initialDate = $request->validated('lastCompletedAt');
         $this->validateTerm($data, $initialDate ? [$initialDate] : []);
+        ActiveHousehold::ensure($request, $request->integer('householdId'));
         $household = $request->user()->households()->findOrFail($request->integer('householdId'));
 
         $routine = DB::transaction(function () use ($household, $data, $initialDate, $request): Routine {
@@ -129,7 +137,7 @@ class RoutineController extends Controller
     public function update(UpdateRoutineRequest $request, Routine $routine): RedirectResponse
     {
         DB::transaction(function () use ($request, $routine): void {
-            $record = $this->lockRoutine($routine, $request->integer('version'));
+            $record = $this->lockRoutine($request, $routine, $request->integer('version'));
             $data = $request->routineData();
             $resolvedDates = $this->resolvedDates($record);
             $this->validateTerm($data, $resolvedDates);
@@ -138,6 +146,7 @@ class RoutineController extends Controller
                 $data['next_due_at'],
                 $resolvedDates,
             ));
+            ActiveHousehold::ensure($request, $request->integer('householdId'));
             $household = $request->user()->households()->findOrFail($request->integer('householdId'));
             $record->household()->associate($household);
             $record->fill([...$data, 'version' => $record->version + 1])->save();
@@ -149,7 +158,7 @@ class RoutineController extends Controller
     public function destroy(RoutineMutationRequest $request, Routine $routine): RedirectResponse
     {
         DB::transaction(function () use ($request, $routine): void {
-            $record = $this->lockRoutine($routine, $request->integer('version'));
+            $record = $this->lockRoutine($request, $routine, $request->integer('version'));
             Gate::authorize('delete', $record);
             $record->delete();
         }, 3);
@@ -160,7 +169,7 @@ class RoutineController extends Controller
     public function storeAction(StoreRoutineActionRequest $request, Routine $routine): RedirectResponse
     {
         DB::transaction(function () use ($request, $routine): void {
-            $record = $this->lockRoutine($routine, $request->integer('version'));
+            $record = $this->lockRoutine($request, $routine, $request->integer('version'));
             $data = $request->validated();
             $scheduledFor = $data['scheduledFor'];
 
@@ -205,7 +214,7 @@ class RoutineController extends Controller
     public function undoAction(RoutineMutationRequest $request, Routine $routine, int $entry): RedirectResponse
     {
         DB::transaction(function () use ($request, $routine, $entry): void {
-            $record = $this->lockRoutine($routine, $request->integer('version'));
+            $record = $this->lockRoutine($request, $routine, $request->integer('version'));
             $last = $record->history()->whereNull('cancelled_at')
                 ->whereIn('type', [ActivityType::Completed->value, ActivityType::Skipped->value])->first();
 
@@ -234,7 +243,7 @@ class RoutineController extends Controller
     public function updateState(UpdateRoutineStateRequest $request, Routine $routine): RedirectResponse
     {
         DB::transaction(function () use ($request, $routine): void {
-            $record = $this->lockRoutine($routine, $request->integer('version'));
+            $record = $this->lockRoutine($request, $routine, $request->integer('version'));
             $state = ActivityType::from($request->validated('state'));
 
             if ($state === $record->state) {
@@ -273,10 +282,11 @@ class RoutineController extends Controller
         return to_route('routines.show', $routine);
     }
 
-    private function lockRoutine(Routine $routine, int $version): Routine
+    private function lockRoutine(Request $request, Routine $routine, int $version): Routine
     {
         $record = Routine::query()->lockForUpdate()->findOrFail($routine->id);
         Gate::authorize('update', $record);
+        ActiveHousehold::ensure($request, $record->household_id);
 
         if ($record->version !== $version) {
             throw ValidationException::withMessages(['version' => 'Rutyna została zmieniona w innym oknie lub przez inną osobę. Odśwież stronę i spróbuj ponownie.']);

@@ -15,6 +15,7 @@ use App\Services\ActivityLogPresenter;
 use App\Services\DocumentAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,7 +27,7 @@ class ThingController extends Controller
         $things = Thing::query()
             ->whereHas('place', fn ($query) => $query->whereIn(
                 'household_id',
-                $request->user()->households()->select('households.id'),
+                array_filter([ActiveHousehold::id($request)]),
             ))
             ->with(['place.parent', 'place.household', 'category'])
             ->latest()
@@ -40,9 +41,13 @@ class ThingController extends Controller
         ]);
     }
 
-    public function create(Request $request, DocumentAssignments $assignments): Response
+    public function create(Request $request, DocumentAssignments $assignments): Response|RedirectResponse
     {
-        $households = $request->user()->households()
+        if (ActiveHousehold::id($request) === null) {
+            return to_route('households.index');
+        }
+
+        $households = $request->user()->households()->whereKey(ActiveHousehold::id($request))
             ->with(['places.parent'])
             ->orderBy('households.name')
             ->get(['households.id', 'households.name']);
@@ -70,10 +75,7 @@ class ThingController extends Controller
     {
         $validated = $request->validated();
         $place = Place::query()
-            ->whereIn(
-                'household_id',
-                $request->user()->households()->select('households.id'),
-            )
+            ->where('household_id', ActiveHousehold::id($request))
             ->findOrFail($validated['place_id']);
 
         $thing = DB::transaction(function () use ($place, $validated, $request, $activityLogger, $assignments): Thing {
@@ -120,10 +122,7 @@ class ThingController extends Controller
         abort_unless(ctype_digit($element), 404);
 
         $thing = Thing::query()
-            ->whereHas('place', fn ($query) => $query->whereIn(
-                'household_id',
-                $request->user()->households()->select('households.id'),
-            ))
+            ->whereHas('place', fn ($query) => $query->where('household_id', ActiveHousehold::id($request)))
             ->with('place.household')
             ->findOrFail($element);
         $destination = Place::query()
@@ -172,10 +171,7 @@ class ThingController extends Controller
         abort_unless(ctype_digit($element), 404);
 
         $thing = Thing::query()
-            ->whereHas('place', fn ($query) => $query->whereIn(
-                'household_id',
-                $request->user()->households()->select('households.id'),
-            ))
+            ->whereHas('place', fn ($query) => $query->where('household_id', ActiveHousehold::id($request)))
             ->with('place.household')
             ->findOrFail($element);
 
@@ -214,10 +210,7 @@ class ThingController extends Controller
         abort_unless(ctype_digit($element), 404);
 
         $thing = Thing::query()
-            ->whereHas('place', fn ($query) => $query->whereIn(
-                'household_id',
-                $request->user()->households()->select('households.id'),
-            ))
+            ->whereHas('place', fn ($query) => $query->where('household_id', ActiveHousehold::id($request)))
             ->with('place.household')
             ->findOrFail($element);
 
@@ -251,10 +244,7 @@ class ThingController extends Controller
         abort_unless(ctype_digit($element), 404);
 
         $thing = Thing::query()
-            ->whereHas('place', fn ($query) => $query->whereIn(
-                'household_id',
-                $request->user()->households()->select('households.id'),
-            ))
+            ->whereHas('place', fn ($query) => $query->where('household_id', ActiveHousehold::id($request)))
             ->with(['place.parent', 'place.household', 'category'])
             ->findOrFail($element);
 
@@ -309,7 +299,7 @@ class ThingController extends Controller
             'history' => Inertia::merge($history)->append(),
             'historyCount' => $historyCount,
             'historyHasMore' => $historyCount > $historyPage * 10,
-            'documents' => $assignments->options($request),
+            'documents' => $assignments->options($request, $place->household_id),
         ]);
     }
 

@@ -9,6 +9,7 @@ use App\Models\CarHistoryEntry;
 use App\Services\DocumentAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,33 +20,38 @@ class CarController extends Controller
 
     public function index(Request $request): Response
     {
-        $householdId = $request->user()->households()->orderBy('households.name')->first()?->id;
-        $cars = Car::query()->where('user_id', $request->user()->id)
-            ->where('household_id', $householdId)
+        $householdId = ActiveHousehold::id($request);
+        $cars = Car::query()->where('household_id', $householdId ?? 0)
             ->with(['deadlines', 'historyEntries'])->latest()->get()
             ->map(fn (Car $car) => $this->present($car));
 
         return Inertia::render('cars/index', ['cars' => $cars]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): Response|RedirectResponse
     {
+        $householdId = ActiveHousehold::id($request);
+        if ($householdId === null) {
+            return to_route('households.index');
+        }
+
         return Inertia::render('cars/add', [
             'car' => null,
-            'householdId' => $request->user()->households()->orderBy('households.name')->first()?->id,
+            'householdId' => $householdId,
             'documents' => $this->assignments->options($request),
         ]);
     }
 
     public function store(CarRequest $request): RedirectResponse
     {
+        $household = ActiveHousehold::get($request);
+        if ($household === null) {
+            return to_route('households.index');
+        }
+
         $data = $request->validated();
-        $car = DB::transaction(function () use ($request, $data): Car {
-            $householdId = $request->user()->households()->orderBy('households.name')->firstOrFail()->id;
-            $car = $request->user()->cars()->create([
-                ...$this->attributes($data, null),
-                'household_id' => $householdId,
-            ]);
+        $car = DB::transaction(function () use ($request, $data, $household): Car {
+            $car = $household->cars()->create($this->attributes($data, null));
             $this->assignments->sync($request, 'car', $car->id, array_values(array_map('intval', $data['documentIds'] ?? [])), $car->household_id);
 
             return $car;
@@ -61,7 +67,7 @@ class CarController extends Controller
 
         return Inertia::render('cars/show', [
             'car' => $this->present($car),
-            'documents' => $this->assignments->options($request),
+            'documents' => $this->assignments->options($request, $car->household_id),
         ]);
     }
 
@@ -72,7 +78,7 @@ class CarController extends Controller
         return Inertia::render('cars/add', [
             'car' => $this->present($car->load(['deadlines', 'historyEntries'])),
             'householdId' => $car->household_id,
-            'documents' => $this->assignments->options($request),
+            'documents' => $this->assignments->options($request, $car->household_id),
         ]);
     }
 
@@ -230,7 +236,8 @@ class CarController extends Controller
 
     private function ensureAccess(Request $request, Car $car): void
     {
-        abort_unless($car->user_id === $request->user()->id, 404);
+        abort_unless($request->user()->households()->whereKey($car->household_id)->exists(), 404);
+        ActiveHousehold::ensure($request, $car->household_id);
     }
 
     private function ensureDeadlineAccess(Request $request, Car $car, CarDeadline $deadline): void

@@ -5,8 +5,8 @@ import clsx from 'clsx';
 import { useMemo, useState } from 'react';
 import Button from '@/components/Button';
 import RequiredHouseholdModal from '@/components/households/required-household-modal';
+import { useFlashToast } from '@/hooks/use-flash-toast';
 import type { AppLayoutProps } from '@/types';
-import type { Household } from '@/types/household';
 import { useMenuItems } from '../../hooks/use-menu-items';
 import { getBottomNavItems, getNavItems } from './nav-items';
 import styles from './styles.module.css';
@@ -14,17 +14,13 @@ import styles from './styles.module.css';
 const { Sider, Content } = Layout;
 
 export default function BaseLayout({ children }: AppLayoutProps) {
-    const { households = [] } = usePage<{
-        households?: Household[];
-    }>().props;
+    useFlashToast();
+    const { url } = usePage();
     const screens = Grid.useBreakpoint();
     const isMobile = !screens.lg;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const navItems = useMemo(() => getNavItems(), []);
-    const bottomNavItems = useMemo(
-        () => getBottomNavItems(households),
-        [households],
-    );
+    const bottomNavItems = useMemo(() => getBottomNavItems(), []);
     const nav = useMenuItems(navItems);
     const bottomNav = useMenuItems(bottomNavItems);
     const sidebarContents = (inDrawer: boolean) => (
@@ -141,11 +137,14 @@ export default function BaseLayout({ children }: AppLayoutProps) {
             <Layout>
                 <Content>
                     <div className="mx-auto w-full px-[1rem] py-[1rem] md:px-[1.5rem] lg:py-[2.5rem]">
+                        {!url.startsWith('/settings') &&
+                            !url.startsWith('/invitations/') && (
+                                <RequiredHouseholdModal />
+                            )}
                         {children}
                     </div>
                 </Content>
             </Layout>
-            <RequiredHouseholdModal />
         </Layout>
     );
 }

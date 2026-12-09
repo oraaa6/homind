@@ -10,6 +10,7 @@ use App\Models\MaintenanceVisit;
 use App\Services\DocumentAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +28,7 @@ class DocumentController extends Controller
     public function index(Request $request): Response
     {
         $documents = Document::query()
-            ->whereIn('household_id', $request->user()->households()->select('households.id'))
+            ->where('household_id', ActiveHousehold::id($request))
             ->with(['attachments', 'maintenanceVisit.maintenanceService', 'cars', 'things.place'])
             ->latest()
             ->get()
@@ -78,6 +79,7 @@ class DocumentController extends Controller
         if (empty($data['files'])) {
             throw ValidationException::withMessages(['files' => 'Wybierz co najmniej jeden plik dokumentu.']);
         }
+        ActiveHousehold::ensure($request, (int) $data['householdId']);
 
         $visit = $this->resolveVisit($request, $data);
         $targets = $this->assignments->validateTargets($request, $data['targets'] ?? [], (int) $data['householdId']);
@@ -105,6 +107,7 @@ class DocumentController extends Controller
     {
         $this->ensureAccess($request, $document);
         $data = $request->validated();
+        ActiveHousehold::ensure($request, (int) $data['householdId']);
         $retainedIds = array_map('intval', $data['retainedAttachmentIds'] ?? []);
         $existing = $document->attachments()->get();
         if (count($retainedIds) !== $existing->whereIn('id', $retainedIds)->count()) {
@@ -175,6 +178,7 @@ class DocumentController extends Controller
     private function ensureAccess(Request $request, Document $document): void
     {
         abort_unless($request->user()->households()->whereKey($document->household_id)->exists(), 404);
+        ActiveHousehold::ensure($request, $document->household_id);
     }
 
     private function ensureAttachmentAccess(Request $request, Document $document, DocumentAttachment $attachment): void
@@ -243,9 +247,7 @@ class DocumentController extends Controller
     private function availableVisits(Request $request): array
     {
         return array_values(MaintenanceVisit::query()->with('maintenanceService.thing.place')
-            ->whereHas('maintenanceService.thing.place', fn ($query) => $query->whereIn(
-                'household_id', $request->user()->households()->select('households.id'),
-            ))
+            ->whereHas('maintenanceService.thing.place', fn ($query) => $query->where('household_id', ActiveHousehold::id($request)))
             ->orderByDesc('performed_at')->get()
             ->map(fn (MaintenanceVisit $visit) => [
                 'id' => (string) $visit->id,

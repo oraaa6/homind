@@ -1,11 +1,9 @@
-import { Form, Head, usePage } from '@inertiajs/react';
-import { Link } from '@inertiajs/react';
-import { Button, Input, Typography } from 'antd';
-import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Alert, Form, Input } from 'antd';
+import Button from '@/components/Button';
 import DeleteUser from '@/components/delete-user';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import { edit } from '@/routes/profile';
+import SectionCard from '@/components/section-card';
+import { edit, update } from '@/routes/profile';
 import { send } from '@/routes/verification';
 import type { Auth } from '@/types';
 
@@ -16,114 +14,112 @@ type PageProps = {
 export default function Profile({
     mustVerifyEmail,
     status,
+    ownedHouseholds,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
+    ownedHouseholds: { id: number; name: string; usersCount: number }[];
 }) {
     const { auth } = usePage<PageProps>().props;
+    const form = useForm({
+        name: auth.user.name,
+        email: auth.user.email,
+    });
 
     return (
         <>
-            <Head title="Profile settings" />
-
-            <h1 className="sr-only">Profile settings</h1>
-
+            <Head title="Profil" />
             <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
-                />
-
-                <Form
-                    {...ProfileController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    className="space-y-6"
+                <SectionCard
+                    title="Dane profilu"
+                    description="Zmień imię i nazwisko oraz adres e-mail przypisany do konta."
                 >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Typography.Text>Name</Typography.Text>
-
-                                <Input
-                                    id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
-                                    name="name"
-                                    required
-                                    autoComplete="name"
-                                    placeholder="Full name"
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Typography.Text>Email address</Typography.Text>
-
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
-                                    name="email"
-                                    required
-                                    autoComplete="username"
-                                    placeholder="Email address"
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.email}
-                                />
-                            </div>
-
-                            {mustVerifyEmail &&
-                                auth.user.email_verified_at === null && (
-                                    <div>
-                                        <p className="-mt-4 text-sm text-muted-foreground">
-                                            Your email address is unverified.{' '}
+                    <Form
+                        layout="vertical"
+                        onFinish={() =>
+                            form.patch(update().url, { preserveScroll: true })
+                        }
+                    >
+                        <Form.Item
+                            label="Imię i nazwisko"
+                            required
+                            validateStatus={form.errors.name ? 'error' : ''}
+                            help={form.errors.name}
+                        >
+                            <Input
+                                id="name"
+                                name="name"
+                                required
+                                value={form.data.name}
+                                onChange={(event) =>
+                                    form.setData('name', event.target.value)
+                                }
+                                autoComplete="name"
+                                size="large"
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            label="Adres e-mail"
+                            required
+                            validateStatus={form.errors.email ? 'error' : ''}
+                            help={form.errors.email}
+                        >
+                            <Input
+                                id="email"
+                                name="email"
+                                required
+                                type="email"
+                                value={form.data.email}
+                                onChange={(event) =>
+                                    form.setData('email', event.target.value)
+                                }
+                                autoComplete="email"
+                                size="large"
+                            />
+                        </Form.Item>
+                        {mustVerifyEmail &&
+                            auth.user.email_verified_at === null && (
+                                <Alert
+                                    className="mb-6"
+                                    type="warning"
+                                    showIcon
+                                    title="Adres e-mail nie został potwierdzony"
+                                    description={
+                                        <>
+                                            Sprawdź swoją skrzynkę lub{' '}
                                             <Link
                                                 href={send()}
                                                 as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                                className="font-medium text-primary underline"
                                             >
-                                                Click here to re-send the
-                                                verification email.
+                                                wyślij ponownie link
+                                                potwierdzający
                                             </Link>
-                                        </p>
-
-                                        {status ===
-                                            'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
-                                                A new verification link has been
-                                                sent to your email address.
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    htmlType="submit"
-                                    type="primary"
-                                    data-test="update-profile-button"
-                                >
-                                    Save
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
+                                            .
+                                            {status ===
+                                                'verification-link-sent' && (
+                                                <p className="mt-2">
+                                                    Nowy link został wysłany na
+                                                    Twój adres e-mail.
+                                                </p>
+                                            )}
+                                        </>
+                                    }
+                                />
+                            )}
+                        <Button
+                            type="primary"
+                            size="small"
+                            htmlType="submit"
+                            loading={form.processing}
+                            data-test="update-profile-button"
+                        >
+                            Zapisz zmiany
+                        </Button>
+                    </Form>
+                </SectionCard>
+                <DeleteUser ownedHouseholds={ownedHouseholds} />
             </div>
-
-            <DeleteUser />
         </>
     );
 }
@@ -131,7 +127,7 @@ export default function Profile({
 Profile.layout = {
     breadcrumbs: [
         {
-            title: 'Profile settings',
+            title: 'Profil',
             href: edit(),
         },
     ],

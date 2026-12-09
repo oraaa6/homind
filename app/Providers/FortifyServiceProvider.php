@@ -4,8 +4,12 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -32,6 +36,12 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+
+        Event::listen(NotificationSent::class, function (NotificationSent $event): void {
+            if ($event->notification instanceof VerifyEmail && $event->notifiable instanceof User && $event->channel === 'mail') {
+                RateLimiter::hit('verification-email:'.$event->notifiable->id, 120);
+            }
+        });
     }
 
     /**
@@ -65,6 +75,8 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/verify-email', [
             'status' => $request->session()->get('status'),
+            'email' => $request->user()->email,
+            'resendAfter' => RateLimiter::availableIn('verification-email:'.$request->user()->id),
         ]));
 
         Fortify::registerView(fn () => Inertia::render('auth/register', [
@@ -84,6 +96,23 @@ class FortifyServiceProvider extends ServiceProvider
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
+        });
+
+        RateLimiter::for('verification', function (Request $request) {
+            if ($request->routeIs('verification.verify')) {
+                return Limit::perMinute(6)->by($request->ip());
+            }
+
+            $key = 'verification-email:'.$request->user()->id;
+
+            if ($request->routeIs('verification.send') && RateLimiter::tooManyAttempts($key, 1)) {
+                $remaining = RateLimiter::availableIn($key);
+
+                return response('Poczekaj przed ponownym wysłaniem linku.', 429)
+                    ->header('Retry-After', $remaining);
+            }
+
+            return Limit::perMinute(6)->by($request->user()->id);
         });
 
     }

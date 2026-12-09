@@ -12,8 +12,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $user_id
- * @property int|null $household_id
+ * @property int $household_id
  * @property string $name
  * @property string|null $brand
  * @property string|null $model
@@ -28,12 +27,6 @@ use Illuminate\Support\Carbon;
 #[Fillable(['household_id', 'name', 'brand', 'model', 'year', 'registration', 'vin', 'mileage', 'mileage_updated_at'])]
 class Car extends Model
 {
-    /** @return BelongsTo<User, $this> */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
     /** @return BelongsTo<Household, $this> */
     public function household(): BelongsTo
     {

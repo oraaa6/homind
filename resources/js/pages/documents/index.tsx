@@ -1,7 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { Head, router, usePage } from '@inertiajs/react';
-import { Select, Tag } from 'antd';
-import { useState } from 'react';
+import { Tag } from 'antd';
 import Button from '@/components/Button';
 import Filters from '@/components/filters';
 import Heading from '@/components/heading';
@@ -9,11 +8,6 @@ import ItemsTable from '@/components/items-table';
 import useListControls, { SortValue } from '@/hooks/use-list-controls';
 import { documents as documentsRoute } from '@/routes';
 import { add, show } from '@/routes/documents';
-import type { Household } from '@/types/household';
-import {
-    getSelectedDocumentHouseholdId,
-    setSelectedDocumentHouseholdId,
-} from './selected-household';
 import type { DocumentRecord } from './types';
 import {
     documentCategoryOptions,
@@ -32,17 +26,9 @@ type Props = {
     documents: DocumentRecord[];
 };
 export default function Documents({ documents }: Props) {
-    const { auth, households = [] } = usePage<{
-        households: Household[];
+    const { activeHouseholdId: householdId } = usePage<{
+        activeHouseholdId: number | null;
     }>().props;
-
-    const [selectedHouseholdId, setSelectedHouseholdId] = useState(() =>
-        getSelectedDocumentHouseholdId(auth.user.id, households),
-    );
-    
-    const householdId = households.some(
-        (household) => household.id === selectedHouseholdId,
-    ) ? selectedHouseholdId : (households[0]?.id ?? 0);
 
     const visibleDocuments = documents.filter(
         (document) => document.householdId === householdId,
@@ -109,33 +95,6 @@ export default function Documents({ documents }: Props) {
                         onClick: () => router.visit(add().url),
                     }}
                 />
-                {households.length > 1 && (
-                    <div className="flex flex-col gap-2 sm:max-w-sm">
-                        <label
-                            htmlFor="documents-household"
-                            className="text-sm font-medium"
-                        >
-                            Dom
-                        </label>
-                        <Select
-                            id="documents-household"
-                            size="large"
-                            value={householdId}
-                            options={households.map((household) => ({
-                                value: household.id,
-                                label: household.name,
-                            }))}
-                            onChange={(value) => {
-                                setSelectedHouseholdId(value);
-                                setSelectedDocumentHouseholdId(
-                                    auth.user.id,
-                                    value,
-                                );
-                                controls.onFilterChange('all');
-                            }}
-                        />
-                    </div>
-                )}
                 <Filters
                     options={filters}
                     value={controls.filter}

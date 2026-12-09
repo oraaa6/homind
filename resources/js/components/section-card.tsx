@@ -1,6 +1,17 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 
+type Props = {
+    title?: ReactNode;
+    description?: string;
+    number?: string;
+    extra?: ReactNode;
+    children: ReactNode;
+    as?: 'section' | 'aside' | 'div';
+    className?: string;
+    titleClassName?: string;
+};
+
 export default function SectionCard({
     title,
     description,
@@ -10,16 +21,7 @@ export default function SectionCard({
     as: Tag = 'section',
     className,
     titleClassName,
-}: {
-    title?: ReactNode;
-    description?: string;
-    number?: string;
-    extra?: ReactNode;
-    children: ReactNode;
-    as?: 'section' | 'aside' | 'div';
-    className?: string;
-    titleClassName?: string;
-}) {
+}: Props) {
     return (
         <Tag
             className={clsx(

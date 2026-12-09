@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, ShoppingItem> $shoppingItems
  * @property-read Collection<int, Purchase> $purchases
  * @property-read Collection<int, Document> $documents
+ * @property-read Collection<int, Car> $cars
  */
 #[Fillable(['name'])]
 class Household extends Model
@@ -35,7 +36,13 @@ class Household extends Model
      */
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class)->withTimestamps();
+        return $this->belongsToMany(User::class)->withPivot('role')->withTimestamps();
+    }
+
+    /** @return HasMany<HouseholdInvitation, $this> */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(HouseholdInvitation::class);
     }
 
     /**
@@ -74,6 +81,12 @@ class Household extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class);
+    }
+
+    /** @return HasMany<Car, $this> */
+    public function cars(): HasMany
+    {
+        return $this->hasMany(Car::class);
     }
 
     /** @return HasMany<Expense, $this> */

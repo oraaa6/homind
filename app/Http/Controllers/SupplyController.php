@@ -9,6 +9,7 @@ use App\Models\Supply;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\ActiveHousehold;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -149,6 +150,7 @@ class SupplyController extends Controller
         $data = $request->validate([
             'householdId' => ['required', 'integer', Rule::exists('household_user', 'household_id')->where('user_id', $request->user()->id)],
         ]);
+        ActiveHousehold::ensure($request, (int) $data['householdId']);
         DB::transaction(function () use ($data): void {
             $householdId = (int) $data['householdId'];
             $products = Supply::query()->where('household_id', $householdId)->lockForUpdate()->get();
@@ -227,6 +229,7 @@ class SupplyController extends Controller
             'quantities' => ['required', 'array', 'min:1'],
             'quantities.*' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,9999999999.99'],
         ]);
+        ActiveHousehold::ensure($request, (int) $data['householdId']);
         foreach (array_keys($data['quantities']) as $itemId) {
             if (! ctype_digit((string) $itemId) || (int) $itemId < 1 || (string) (int) $itemId !== (string) $itemId) {
                 throw ValidationException::withMessages(['quantities' => 'Wybierz prawidłowe pozycje zakupów.']);
@@ -376,7 +379,7 @@ class SupplyController extends Controller
     /** @return array<string, mixed> */
     private function validateSupply(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'householdId' => ['required', 'integer', Rule::exists('household_user', 'household_id')->where('user_id', $request->user()->id)],
             'name' => ['required', 'string', 'max:150'],
             'category' => ['required', Rule::enum(SupplyCategory::class)],
@@ -386,18 +389,26 @@ class SupplyController extends Controller
             'location' => ['nullable', 'string', 'max:150'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        ActiveHousehold::ensure($request, (int) $data['householdId']);
+
+        return $data;
     }
 
     /** @return array<string, mixed> */
     private function validateShoppingItem(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'householdId' => ['required', 'integer', Rule::exists('household_user', 'household_id')->where('user_id', $request->user()->id)],
             'supplyId' => ['nullable', 'integer'],
             'name' => ['required', 'string', 'max:150'],
             'quantity' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,9999999999.99'],
             'unit' => ['required', Rule::in(self::UNITS)],
         ]);
+
+        ActiveHousehold::ensure($request, (int) $data['householdId']);
+
+        return $data;
     }
 
     /** @param array<string, mixed> $data */
@@ -574,7 +585,7 @@ class SupplyController extends Controller
     /** @return list<int> */
     private function householdIds(Request $request): array
     {
-        return array_values(array_map('intval', $request->user()->households()->pluck('households.id')->all()));
+        return array_filter([ActiveHousehold::id($request)]);
     }
 
     private function normalizeName(string $name): string
