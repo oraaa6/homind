@@ -10,6 +10,8 @@ import { request as passwordRequest } from '@/routes/password';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    csrfToken: string;
+    sessionExpired?: boolean;
 };
 
 type LoginForm = {
@@ -19,7 +21,7 @@ type LoginForm = {
     [key: string]: string | boolean | undefined;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status, canResetPassword, csrfToken, sessionExpired }: Props) {
     const { data, setData, post, processing, errors, reset } =
         useForm<LoginForm>({
             email: '',
@@ -29,6 +31,7 @@ export default function Login({ status, canResetPassword }: Props) {
 
     const handleSubmit = () => {
         post(loginStore.url(), {
+            headers: { 'X-CSRF-TOKEN': csrfToken },
             onFinish: () => reset('password'),
             onError: () => reset('password'),
         });
@@ -122,6 +125,15 @@ export default function Login({ status, canResetPassword }: Props) {
                     <Alert
                         title={status}
                         type="success"
+                        showIcon
+                        className="mb-6 rounded-lg"
+                    />
+                )}
+
+                {sessionExpired && (
+                    <Alert
+                        title="Sesja wygasła. Spróbuj zalogować się ponownie."
+                        type="warning"
                         showIcon
                         className="mb-6 rounded-lg"
                     />

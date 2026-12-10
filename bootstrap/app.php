@@ -24,6 +24,14 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->respond(function ($response, Request $request) {
+            if ($response->getStatusCode() === 419 && $request->is('login') && $request->isMethod('POST')) {
+                return redirect()->route('login')->with('sessionExpired', true);
+            }
+
+            return $response;
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
