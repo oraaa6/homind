@@ -73,6 +73,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'csrfToken' => $request->session()->token(),
+            'email' => $request->old('email'),
             'status' => $request->session()->get('status'),
             'sessionExpired' => $request->boolean('session_expired'),
         ]));
