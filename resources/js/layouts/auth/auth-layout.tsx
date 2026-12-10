@@ -38,7 +38,7 @@ export default function AuthLayout({ children, wide = false }: Props) {
                     >
                         <img
                             src="/icons/homind-logo.svg"
-                            className="mb-12 max-w-48 lg:mb-24 lg:max-w-64"
+                            className="mb-8 max-w-48 lg:mb-12 lg:max-w-64"
                             alt=""
                         />
 

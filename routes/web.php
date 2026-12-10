@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CarController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentTargetController;
 use App\Http\Controllers\EmailVerificationController;
@@ -13,7 +14,6 @@ use App\Http\Controllers\RoutineController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\SupplyController;
 use App\Http\Controllers\ThingController;
-use App\Http\Controllers\ToDoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -25,13 +25,12 @@ Route::get('email/verify/{id}/{hash}', EmailVerificationController::class)
     ->name('verification.verify');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('statistics', [StatisticsController::class, 'index'])->name('statistics');
 
     Route::post('households', [HouseholdController::class, 'store'])->name('households.store');
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
 
-    Route::get('to-do', [ToDoController::class, 'index'])->name('to-do');
     Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses');
     Route::get('expenses/categories', [ExpenseController::class, 'categoriesPage'])->name('expenses.categories');
     Route::get('expenses/add', [ExpenseController::class, 'create'])->name('expenses.add');

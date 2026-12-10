@@ -9,7 +9,7 @@ export default function Welcome() {
         <>
             <Head title="Welcome" />
 
-            <main className="relative h-svh overflow-hidden bg-background md:p-6 lg:p-8 xl:p-12">
+            <main className="relative flex min-h-svh flex-col overflow-x-hidden bg-background md:p-6 lg:p-8 xl:p-12">
                 <div
                     className={clsx(
                         styles.welcomeImage,
@@ -18,7 +18,7 @@ export default function Welcome() {
                 />
                 <div className="absolute inset-0 bg-background/55 md:hidden" />
 
-                <section className="relative mx-auto flex h-full w-full max-w-[118rem] items-center justify-center px-6 py-8 md:grid md:grid-cols-2 md:gap-8 md:px-0 md:py-0 lg:gap-12 xl:gap-20">
+                <section className="relative mx-auto flex w-full max-w-[118rem] flex-1 items-center justify-center px-6 py-8 md:grid md:grid-cols-2 md:gap-8 md:px-0 md:py-0 lg:gap-12 xl:gap-20">
                     <div className="hidden min-w-0 md:flex md:flex-col md:items-start md:justify-center">
                         <img
                             src="/icons/homind-logo.svg"

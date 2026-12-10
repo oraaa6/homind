@@ -2,7 +2,6 @@ import {
     AppstoreOutlined,
     BarChartOutlined,
     CarOutlined,
-    CheckSquareOutlined,
     DatabaseOutlined,
     FileTextOutlined,
     HomeOutlined,
@@ -26,7 +25,6 @@ import {
     statistics,
     supplies,
     things,
-    toDo,
 } from '@/routes';
 import { index as householdIndex } from '@/routes/households';
 import { edit as editProfile } from '@/routes/profile';
@@ -44,11 +42,6 @@ export function getNavItems(): NavItems {
                     key: dashboard.url(),
                     icon: <AppstoreOutlined />,
                     label: <Link href={dashboard()}>Dashboard</Link>,
-                },
-                {
-                    key: toDo.url(),
-                    icon: <CheckSquareOutlined />,
-                    label: <Link href={toDo()}>Do ogarnięcia</Link>,
                 },
             ],
         },

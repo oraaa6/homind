@@ -1,126 +1,225 @@
-import { FireOutlined, ToolOutlined } from '@ant-design/icons';
+import {
+    CarOutlined,
+    DatabaseOutlined,
+    EnvironmentOutlined,
+    RetweetOutlined,
+} from '@ant-design/icons';
 import { Head } from '@inertiajs/react';
-import { dashboard } from '@/routes';
+import { Empty, Tag } from 'antd';
+import { useState } from 'react';
+import Button from '@/components/Button';
+import Heading from '@/components/heading';
+import SectionCard from '@/components/section-card';
+import { cars, dashboard, places, routines, things } from '@/routes';
+import { index as householdIndex } from '@/routes/households';
 
-const tasks = [
-    {
-        title: 'Filtr wody',
-        meta: 'Wymiana co 90 dni, minęło 87 dni',
-        icon: <FireOutlined />,
-        tone: 'bg-[#ffd8d6] text-[#b7483f]',
-        action: 'Zrobione',
-        done: true,
-        progress: 87,
-    },
-    {
-        title: 'Przegląd piecyka',
-        meta: 'Za 12 dni',
-        icon: <ToolOutlined />,
-        tone: 'bg-[#e6e4df] text-secondary',
-        action: 'Szczegóły',
-        done: false,
-    },
-];
+type Deadline = {
+    id: string;
+    title: string;
+    category: string;
+    dueLabel: string;
+    date: string;
+    status: 'overdue' | 'today' | 'thisWeek' | 'later';
+    url: string;
+};
 
-const stats = [
-    { value: '428', label: 'PRZEDMIOTÓW' },
-    { value: '37', label: 'LOKALIZACJI', dot: true },
-    { value: '14', label: 'SPRZĘTÓW' },
-    { value: '8', label: 'AKTYWNYCH RUTYN', dot: true },
-    { value: '2', label: 'SAMOCHODY' },
-];
+type Props = {
+    householdName: string | null;
+    summary: {
+        things: number;
+        places: number;
+        routines: number;
+        cars: number;
+    };
+    deadlineCounts: {
+        overdue: number;
+        today: number;
+        upcoming: number;
+    };
+    deadlines: Deadline[];
+};
 
-export default function Dashboard() {
+const statusLabels: Record<Deadline['status'], string> = {
+    overdue: 'Po terminie',
+    today: 'Dzisiaj',
+    thisWeek: 'W tym tygodniu',
+    later: 'Później',
+};
+
+const statusColors: Record<Deadline['status'], string | undefined> = {
+    overdue: 'red',
+    today: 'orange',
+    thisWeek: 'blue',
+    later: undefined,
+};
+
+function DeadlineGroup({ items }: { items: Deadline[] }) {
+    const [visibleCount, setVisibleCount] = useState(3);
+
+    if (items.length === 0) {
+        return null;
+    }
+
+    return (
+        <div>
+            <ul>
+                {items.slice(0, visibleCount).map((deadline) => (
+                    <li
+                        key={deadline.id}
+                        className="flex flex-col gap-3 border-b border-border py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                        <div className="min-w-0">
+                            <p className="font-semibold text-foreground">
+                                {deadline.title}
+                            </p>
+                            <p className="mt-1 text-sm text-(--button-text)">
+                                {deadline.category} · {deadline.dueLabel}
+                            </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                            <Tag
+                                color={statusColors[deadline.status]}
+                                className="m-0!"
+                            >
+                                {statusLabels[deadline.status]}
+                            </Tag>
+                            <Button
+                                type="secondary"
+                                size="small"
+                                href={deadline.url}
+                            >
+                                Szczegóły
+                            </Button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+            {visibleCount < items.length && (
+                <Button
+                    type="secondary"
+                    size="small"
+                    onClick={() => setVisibleCount((count) => count + 5)}
+                >
+                    Pokaż kolejne ({items.length - visibleCount})
+                </Button>
+            )}
+        </div>
+    );
+}
+
+export default function Dashboard({
+    householdName,
+    summary,
+    deadlineCounts,
+    deadlines,
+}: Props) {
+    const overdue = deadlines.filter((deadline) => deadline.status === 'overdue');
+    const upcoming = deadlines.filter((deadline) => deadline.status !== 'overdue');
+    const cards = [
+        {
+            label: 'Przedmioty',
+            value: summary.things,
+            icon: <DatabaseOutlined />,
+            href: things().url,
+        },
+        {
+            label: 'Lokalizacje',
+            value: summary.places,
+            icon: <EnvironmentOutlined />,
+            href: places().url,
+        },
+        {
+            label: 'Aktywne rutyny',
+            value: summary.routines,
+            icon: <RetweetOutlined />,
+            href: routines().url,
+        },
+        {
+            label: 'Samochody',
+            value: summary.cars,
+            icon: <CarOutlined />,
+            href: cars().url,
+        },
+    ];
+
     return (
         <>
             <Head title="Dashboard" />
+            <div className="flex w-full flex-col gap-5 sm:gap-6">
+                <Heading
+                    title="Dashboard"
+                    description={
+                        householdName
+                            ? `Podsumowanie domu „${householdName}”.`
+                            : 'Po utworzeniu domu zobaczysz tu jego podsumowanie.'
+                    }
+                    secondaryButtonProps={{
+                        children: 'Zmień dom',
+                        href: householdIndex().url,
+                    }}
+                />
 
-            {/* <section className="mb-20">
-                <h1 className="mb-5 text-heading-2">
-                    Dzień dobry, Ola <span aria-hidden="true">👋</span>
-                </h1>
-                <p className="text-secondary text-2xl font-medium">
-                    Twój dom ma dziś 4 rzeczy do ogarnięcia.
-                </p>
-            </section> */}
+                {householdName && (
+                    <>
+                        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                            {cards.map((card) => (
+                                <SectionCard
+                                    key={card.label}
+                                    title={card.label}
+                                    extra={
+                                        <span className="flex size-9 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                                            {card.icon}
+                                        </span>
+                                    }
+                                    className="flex flex-col justify-between"
+                                >
+                                    <div className="flex items-end justify-between gap-3">
+                                        <strong className="text-4xl leading-none font-semibold text-foreground">
+                                            {card.value}
+                                        </strong>
+                                        <Button
+                                            type="secondary"
+                                            size="small"
+                                            href={card.href}
+                                        >
+                                            Zobacz
+                                        </Button>
+                                    </div>
+                                </SectionCard>
+                            ))}
+                        </div>
 
-            {/* <section className="mb-20">
-                <div className="mb-10 flex items-center gap-3">
-                    <CheckCircleOutlined className="text-primary text-3xl" />
-                    <h2 className="text-heading-3">DO OGARNIĘCIA</h2>
-                </div>
-
-                <div className="grid gap-8 xl:grid-cols-2">
-                    {tasks.map((task) => (
-                        <Card
-                            key={task.title}
-                            className="border-neutral/30 rounded-lg shadow-sm"
-                            styles={{ body: { padding: 28 } }}
+                        <SectionCard
+                            title="Najbliższe terminy"
+                            description="Rutyny, przeglądy, dokumenty i samochody w wybranym domu."
                         >
-                            <div className="flex items-center gap-6">
-                                <div
-                                    className={`flex size-[72px] shrink-0 items-center justify-center rounded-lg text-3xl ${task.tone}`}
-                                >
-                                    {task.icon}
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <h3 className="text-foreground mb-2 text-xl font-bold">
-                                        {task.title}
-                                    </h3>
-                                    <p className="mb-2 font-bold text-[#ad5a50]">
-                                        <span className="mr-3 inline-block size-3 rounded-full bg-[#ad5a50]" />
-                                        {task.meta}
-                                    </p>
-                                    {task.progress && (
-                                        <Progress
-                                            percent={task.progress}
-                                            showInfo={false}
-                                            strokeColor="#ad5a50"
-                                            trailColor="#eee9e2"
-                                            size={['100%', 8]}
-                                        />
-                                    )}
-                                </div>
-                                <Button
-                                    type={task.done ? 'primary' : 'default'}
-                                    ghost={!task.done}
-                                    size="large"
-                                    className="min-w-28"
-                                >
-                                    {task.action}
-                                </Button>
+                            <div className="mb-4 flex flex-wrap gap-2 text-sm">
+                                <Tag color="red" className="m-0!">
+                                    {deadlineCounts.overdue} po terminie
+                                </Tag>
+                                <Tag color="orange" className="m-0!">
+                                    {deadlineCounts.today} dzisiaj
+                                </Tag>
+                                <Tag className="m-0!">
+                                    {deadlineCounts.upcoming} nadchodzących
+                                </Tag>
                             </div>
-                        </Card>
-                    ))}
-                </div>
-            </section> */}
 
-            {/* <section>
-                <div className="mb-10 flex items-center gap-3">
-                    <BarChartOutlined className="text-primary text-3xl" />
-                    <h2 className="text-heading-3">DOM W LICZBACH</h2>
-                </div>
-
-                <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-5">
-                    {stats.map((stat) => (
-                        <Card
-                            key={stat.label}
-                            className="border-neutral/30 relative rounded-lg text-center shadow-sm"
-                            styles={{ body: { padding: '30px 20px' } }}
-                        >
-                            {stat.dot && (
-                                <span className="absolute top-5 right-5 size-3 rounded-full bg-[#ad5a50]" />
+                            {deadlines.length > 0 ? (
+                                <div>
+                                    <DeadlineGroup items={overdue} />
+                                    <DeadlineGroup items={upcoming} />
+                                </div>
+                            ) : (
+                                <Empty
+                                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                    description="Brak zapisanych terminów."
+                                />
                             )}
-                            <div className="text-primary mb-4 text-6xl leading-none font-bold">
-                                {stat.value}
-                            </div>
-                            <div className="text-secondary font-bold tracking-wide">
-                                {stat.label}
-                            </div>
-                        </Card>
-                    ))}
-                </div>
-            </section> */}
+                        </SectionCard>
+                    </>
+                )}
+            </div>
         </>
     );
 }

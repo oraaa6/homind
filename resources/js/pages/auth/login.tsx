@@ -38,14 +38,18 @@ export default function Login({ status, canResetPassword }: Props) {
         <>
             <Head title="Log in" />
 
-            <div className="mb-12">
+            <div className="mb-6">
                 <h1 className="heading-3 mb-3">Zaloguj się</h1>
                 <p className="body-medium">
                     Zarządzaj swoim domem w jednym miejscu.
                 </p>
             </div>
 
-            <Form onFinish={handleSubmit} layout="vertical">
+            <Form
+                onFinish={handleSubmit}
+                layout="vertical"
+                className="[&_.ant-form-item]:mb-4!"
+            >
                 <Form.Item
                     label="Adres e-mail"
                     validateStatus={errors.email ? 'error' : ''}
@@ -82,7 +86,7 @@ export default function Login({ status, canResetPassword }: Props) {
                 </Form.Item>
 
                 <Button
-                    className="mt-12 w-full"
+                    className="mt-6 w-full"
                     htmlType="submit"
                     data-test="login-user-button"
                     type="primary"

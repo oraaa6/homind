@@ -27,14 +27,18 @@ export default function Register() {
         <>
             <Head title="Register" />
             <div>
-                <div className="mb-12">
+                <div className="mb-6">
                     <h1 className="heading-3 mb-3">Witamy!</h1>
                     <p className="body-medium">
                         Zarejestruj się i ogarnij dom już dziś!
                     </p>
                 </div>
 
-                <Form onFinish={handleSubmit} layout="vertical">
+                <Form
+                    onFinish={handleSubmit}
+                    layout="vertical"
+                    className="[&_.ant-form-item]:mb-4!"
+                >
                     <div>
                         <Form.Item
                             label="Imię i nazwisko"
@@ -112,7 +116,7 @@ export default function Register() {
                         </Form.Item>
 
                         <Button
-                            className="mt-12 w-full"
+                            className="mt-6 w-full"
                             htmlType="submit"
                             data-test="register-user-button"
                             type="primary"
