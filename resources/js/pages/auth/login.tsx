@@ -132,7 +132,7 @@ export default function Login({ status, canResetPassword, csrfToken, sessionExpi
 
                 {sessionExpired && (
                     <Alert
-                        title="Sesja wygasła. Spróbuj zalogować się ponownie."
+                        title="Nie udało się potwierdzić sesji logowania (419)."
                         type="warning"
                         showIcon
                         className="mb-6 rounded-lg"

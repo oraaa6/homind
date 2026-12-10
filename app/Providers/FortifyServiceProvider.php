@@ -74,7 +74,7 @@ class FortifyServiceProvider extends ServiceProvider
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'csrfToken' => $request->session()->token(),
             'status' => $request->session()->get('status'),
-            'sessionExpired' => $request->session()->get('sessionExpired', false),
+            'sessionExpired' => $request->boolean('session_expired'),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [

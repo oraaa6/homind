@@ -26,7 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function ($response, $exception, Request $request) {
             if ($response->getStatusCode() === 419 && $request->is('login') && $request->isMethod('POST')) {
-                return redirect()->route('login')->with('sessionExpired', true);
+                return redirect()->route('login', ['session_expired' => 1]);
             }
 
             return $response;
