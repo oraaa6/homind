@@ -26,9 +26,13 @@ class HouseholdInvitationNotification extends Notification
     {
         return (new MailMessage)
             ->subject('Zaproszenie do domu w Homind')
-            ->greeting('Zaproszenie do domu')
-            ->line($this->inviterName.' zaprasza Cię do domu „'.$this->householdName.'” w Homind.')
-            ->action('Zobacz zaproszenie', $this->url)
-            ->line('Zaproszenie jest ważne przez 7 dni.');
+            ->view(['html' => 'emails.action', 'text' => 'emails.action-text'], [
+                'eyebrow' => 'WSPÓLNY DOM',
+                'title' => 'Masz zaproszenie do domu',
+                'intro' => $this->inviterName.' zaprasza Cię do domu „'.$this->householdName.'” w Homind.',
+                'actionLabel' => 'Zobacz zaproszenie',
+                'actionUrl' => $this->url,
+                'note' => 'Zaproszenie jest ważne przez 7 dni.',
+            ]);
     }
 }

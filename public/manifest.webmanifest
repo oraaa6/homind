@@ -4,7 +4,7 @@
     "short_name": "Homind",
     "description": "Zarządzaj przedmiotami i lokalizacjami w swoim domu.",
     "lang": "pl",
-    "start_url": "/",
+    "start_url": "/dashboard",
     "scope": "/",
     "display": "standalone",
     "background_color": "#faf8f5",

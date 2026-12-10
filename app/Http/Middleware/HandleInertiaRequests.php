@@ -2,12 +2,25 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Http\Request;
 use App\Support\ActiveHousehold;
+use Closure;
+use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = parent::handle($request, $next);
+
+        if ($request->isMethod('GET') && $request->user() && $response->isOk()) {
+            $response->headers->set('X-Offline-User-ID', (string) $request->user()->getAuthIdentifier());
+        }
+
+        return $response;
+    }
+
     /**
      * The root template that's loaded on the first page visit.
      *

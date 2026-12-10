@@ -9,6 +9,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -36,6 +37,17 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+
+        VerifyEmail::toMailUsing(fn (User $user, string $url) => (new MailMessage)
+            ->subject('Potwierdź adres e-mail w Homind')
+            ->view(['html' => 'emails.action', 'text' => 'emails.action-text'], [
+                'eyebrow' => 'WITAJ W HOMIND',
+                'title' => 'Potwierdź adres e-mail',
+                'intro' => 'Cześć '.$user->name.'! Potwierdź swój adres e-mail, aby dokończyć zakładanie konta i zacząć porządkować swój dom.',
+                'actionLabel' => 'Potwierdź adres e-mail',
+                'actionUrl' => $url,
+                'note' => 'Jeśli nie zakładałaś konta w Homind, możesz zignorować tę wiadomość.',
+            ]));
 
         Event::listen(NotificationSent::class, function (NotificationSent $event): void {
             if ($event->notification instanceof VerifyEmail && $event->notifiable instanceof User && $event->channel === 'mail') {

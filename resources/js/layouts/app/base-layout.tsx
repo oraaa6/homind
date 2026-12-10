@@ -2,7 +2,7 @@ import { CloseOutlined, MenuOutlined } from '@ant-design/icons';
 import { usePage } from '@inertiajs/react';
 import { Drawer, Grid, Layout, Menu } from 'antd';
 import clsx from 'clsx';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Button from '@/components/Button';
 import RequiredHouseholdModal from '@/components/households/required-household-modal';
 import { useFlashToast } from '@/hooks/use-flash-toast';
@@ -19,6 +19,37 @@ export default function BaseLayout({ children }: AppLayoutProps) {
     const screens = Grid.useBreakpoint();
     const isMobile = !screens.lg;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [offline, setOffline] = useState(
+        typeof navigator !== 'undefined' && !navigator.onLine,
+    );
+
+    useEffect(() => {
+        const update = () => setOffline(!navigator.onLine);
+        const onServiceWorkerMessage = (event: MessageEvent) => {
+            if (event.data === 'offline-data') {
+                setOffline(true);
+            } else if (event.data === 'online-data') {
+                setOffline(false);
+            }
+        };
+
+        window.addEventListener('online', update);
+        window.addEventListener('offline', update);
+        navigator.serviceWorker?.addEventListener(
+            'message',
+            onServiceWorkerMessage,
+        );
+
+        return () => {
+            window.removeEventListener('online', update);
+            window.removeEventListener('offline', update);
+            navigator.serviceWorker?.removeEventListener(
+                'message',
+                onServiceWorkerMessage,
+            );
+        };
+    }, []);
+
     const navItems = useMemo(() => getNavItems(), []);
     const bottomNavItems = useMemo(() => getBottomNavItems(), []);
     const nav = useMenuItems(navItems);
@@ -136,6 +167,15 @@ export default function BaseLayout({ children }: AppLayoutProps) {
             )}
             <Layout>
                 <Content>
+                    {offline && (
+                        <div
+                            role="status"
+                            className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950"
+                        >
+                            Tryb offline: widzisz ostatnio otwarte strony. Dane
+                            mogą być nieaktualne. Zmiany wymagają internetu.
+                        </div>
+                    )}
                     <div className="mx-auto w-full px-[1rem] py-[1rem] md:px-[1.5rem] lg:py-[2.5rem]">
                         {!url.startsWith('/settings') &&
                             !url.startsWith('/invitations/') && (
